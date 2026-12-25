@@ -1965,6 +1965,8 @@
     lastReceiptDataUrl: '',
     lastReceiptFilename: '',
     lastReceiptSummaryText: '',
+    lastReceiptUrls: null,
+    slipUploadPromise: null,
     spreadsheetUrl: 'https://docs.google.com/spreadsheets/d/1dyoAWleratYCJsvExedl8SQv1SuUKrqSEbxLzmqUWqY/edit',
     allEmployeesCache: [],
     cameraStream: null,
@@ -2864,15 +2866,31 @@
       y += 44;
     });
 
-    const slipDataUrl = canvas.toDataURL('image/jpeg', 0.88);
+    const slipDataUrl = canvas.toDataURL('image/jpeg', 0.86);
     state.lastReceiptDataUrl = slipDataUrl;
     state.lastReceiptFilename = 'บัตรลงเวลา_' + (emp.EmployeeID || 'KB') + '_' + logObj.Date + '_' + logObj.ActionType + '.jpg';
     state.lastReceiptSummaryText =
       '✅ ยืนยัน' + meta.label + ' | ' + (emp.FullName || '') + (emp.Nickname ? ' (' + emp.Nickname + ')' : '') +
       '\n🕒 เวลา ' + logObj.Time + ' น. (' + statusText + ') • ห่างจุดสแกน ' + (logObj.DistanceMeters || 0) + ' ม.';
+    state.lastReceiptUrls = null;
 
     $('receiptSlipImg').src = slipDataUrl;
     $('receiptModal').classList.remove('hidden');
+
+    // Start background upload to Google Drive so Save & LINE Share work 100% inside LINE In-App WebView!
+    state.slipUploadPromise = gasRun('uploadAttendanceSlip', state.lineProfile.userId, logObj.LogID, slipDataUrl)
+      .then(function (urls) {
+        state.lastReceiptUrls = urls;
+        if (urls && urls.viewUrl) {
+          // Swap img src to real HTTPS image so long-press "Save image" inside LINE WebView also works!
+          $('receiptSlipImg').src = urls.viewUrl;
+        }
+        return urls;
+      })
+      .catch(function (err) {
+        console.warn('Background slip upload warning:', err);
+        return null;
+      });
   }
 
   function dataUrlToBlob(dataUrl) {
@@ -2884,8 +2902,41 @@
     return new Blob([arr], { type: mime });
   }
 
-  function downloadReceiptImage() {
+  async function ensureSlipHttpsUrls() {
+    if (state.lastReceiptUrls && state.lastReceiptUrls.downloadUrl) {
+      return state.lastReceiptUrls;
+    }
+    if (state.slipUploadPromise) {
+      showLoading('กำลังเตรียมไฟล์รูปบัตร...');
+      try {
+        const res = await state.slipUploadPromise;
+        return res;
+      } finally {
+        hideLoading();
+      }
+    }
+    return null;
+  }
+
+  async function downloadReceiptImage() {
     if (!state.lastReceiptDataUrl) return;
+    const isInLine = (typeof liff !== 'undefined' && liff.isInClient && liff.isInClient()) || /Line\//i.test(navigator.userAgent || '');
+
+    if (isInLine) {
+      const urls = await ensureSlipHttpsUrls();
+      if (urls && urls.downloadUrl) {
+        // LINE In-App WebView blocks blob: downloads; opening real HTTPS download URL externally triggers native OS file download!
+        if (typeof liff !== 'undefined' && liff.openWindow) {
+          liff.openWindow({ url: urls.downloadUrl, external: true });
+        } else {
+          window.open(urls.downloadUrl, '_blank');
+        }
+        toast('กำลังดาวน์โหลดรูปบัตรลงเครื่อง...');
+        return;
+      }
+    }
+
+    // Desktop / Standard Browser download
     const blob = dataUrlToBlob(state.lastReceiptDataUrl);
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -2895,11 +2946,35 @@
     a.click();
     a.remove();
     setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
-    toast('บันทึกรูปบัตรแล้ว (หรือแตะค้างที่รูปบัตรเพื่อบันทึกเข้าอัลบั้มมือถือ)');
+    toast('บันทึกรูปบัตรลงเครื่องเรียบร้อยแล้ว');
   }
 
   async function shareReceiptToLine() {
     if (!state.lastReceiptDataUrl) return;
+
+    // 1. Inside LINE LIFF: use official LINE Share Target Picker (0 bot quota, sends full photo directly to any LINE group/friend!)
+    if (typeof liff !== 'undefined' && liff.isLoggedIn && liff.isLoggedIn() && liff.isApiAvailable && liff.isApiAvailable('shareTargetPicker')) {
+      const urls = await ensureSlipHttpsUrls();
+      if (urls && urls.viewUrl) {
+        try {
+          const result = await liff.shareTargetPicker([
+            {
+              type: 'image',
+              originalContentUrl: urls.viewUrl,
+              previewImageUrl: urls.viewUrl
+            }
+          ]);
+          if (result) {
+            toast('ส่งบัตรยืนยันเข้าห้องแชต LINE เรียบร้อยแล้ว! 💚');
+          }
+          return;
+        } catch (pickerErr) {
+          console.warn('shareTargetPicker fallback:', pickerErr);
+        }
+      }
+    }
+
+    // 2. Standard mobile browser Web Share API
     try {
       const blob = dataUrlToBlob(state.lastReceiptDataUrl);
       const file = new File([blob], state.lastReceiptFilename || 'receipt.jpg', { type: 'image/jpeg' });
@@ -2911,20 +2986,12 @@
         });
         return;
       }
-      if (navigator.share) {
-        await navigator.share({
-          title: 'บัตรยืนยันการลงเวลา สวนเกื้อบุญ',
-          text: state.lastReceiptSummaryText
-        });
-        return;
-      }
     } catch (err) {
       if (err && err.name === 'AbortError') return;
-      console.warn('Web Share fallback:', err);
     }
-    // Fallback inside WebViews where navigator.share isn't exposed: trigger download + clear tip
-    downloadReceiptImage();
-    toast('แตะค้างที่รูปบัตรด้านบน แล้วเลือก "แชร์" หรือ "บันทึกภาพ" ส่งเข้ากลุ่ม LINE ได้เลยครับ');
+
+    // 3. Fallback: trigger external HTTPS download
+    await downloadReceiptImage();
   }
 
   /* ---------------- Tab 2: Dashboard ---------------- */
