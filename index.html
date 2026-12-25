@@ -1471,8 +1471,31 @@
 
       <!-- Monthly View -->
       <div id="dashMonthlyView" class="hidden" style="display:flex;flex-direction:column;gap:12px;">
+        <section class="card" style="background:linear-gradient(180deg,#f0fdf4 0%,#ffffff 100%);border:1px solid #86efac;">
+          <h2 class="card-title" style="margin-bottom:8px;">
+            <span class="card-title-left">📑 ออกรายงานสิ้นเดือน & พิมพ์รายบุคคล</span>
+          </h2>
+          <p style="margin:0 0 10px;font-size:12.5px;color:#4b6355;line-height:1.45;">
+            สร้างไฟล์ <strong>Google Sheet เล่มใหม่แยกแท็บรายบุคคลอัตโนมัติ</strong> (เก็บใน Google Drive ไม่กระทบฐานข้อมูลหลัก) หรือกดพิมพ์ใบสรุป A4 รายบุคคลได้ทันที
+          </p>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;">
+            <button id="btnGenerateMonthlySheet" type="button" class="btn btn-primary btn-sm" style="flex:1;min-width:190px;padding:10px 12px;">
+              📗 สร้าง Google Sheet แยกทุกคน
+            </button>
+            <button id="btnPrintMonthlyReport" type="button" class="btn btn-gold btn-sm" style="flex:1;min-width:170px;padding:10px 12px;">
+              🖨️ พิมพ์ใบสรุป A4 (ภาพรวม/รายคน)
+            </button>
+          </div>
+          <div id="monthlySheetResultBox" class="hidden" style="margin-top:10px;padding:10px 12px;background:#ecfdf5;border:1px solid #10a84a;border-radius:12px;font-size:13px;">
+            <div id="monthlySheetResultText" style="font-weight:600;color:#14532d;margin-bottom:6px;"></div>
+            <a id="monthlySheetResultLink" href="#" target="_blank" rel="noopener" class="btn btn-primary btn-sm" style="text-decoration:none;display:inline-flex;padding:8px 14px;">
+              📂 คลิกเปิดไฟล์ Google Sheet สรุปเดือนนี้
+            </a>
+          </div>
+        </section>
+
         <section class="card">
-          <h2 class="card-title">📊 ตารางสรุปรายเดือน</h2>
+          <h2 class="card-title">📊 ตารางสรุปรายเดือน (ภาพรวม)</h2>
           <div class="table-wrap">
             <table class="data-table">
               <thead>
@@ -1481,14 +1504,15 @@
                   <th>ชื่อ-นามสกุล</th>
                   <th class="num">วันงาน</th>
                   <th class="num">มา</th>
-                  <th class="num">สาย</th>
-                  <th class="num">นาที</th>
-                  <th class="num">ลา</th>
+                  <th class="num">ลาเต็ม</th>
+                  <th class="num">ลาครึ่ง</th>
+                  <th class="num">สาย(ครั้ง/น.)</th>
                   <th class="num">ขาด</th>
+                  <th class="num">พิมพ์</th>
                 </tr>
               </thead>
               <tbody id="monthlyTableBody">
-                <tr><td colspan="8" class="empty-state">กำลังโหลดข้อมูล...</td></tr>
+                <tr><td colspan="9" class="empty-state">กำลังโหลดข้อมูล...</td></tr>
               </tbody>
             </table>
           </div>
@@ -3134,23 +3158,235 @@
   function renderMonthlyTable(rows) {
     const tbody = $('monthlyTableBody');
     if (!rows.length) {
-      tbody.innerHTML = '<tr><td colspan="8" class="empty-state">ยังไม่มีข้อมูลสรุปประจำเดือนนี้</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="9" class="empty-state">ยังไม่มีข้อมูลสรุปประจำเดือนนี้</td></tr>';
       return;
     }
     tbody.innerHTML = rows.map(function (r) {
+      const fullLv = (r.FullLeaveDays !== undefined) ? r.FullLeaveDays : r.LeaveDays;
+      const halfLv = (r.HalfLeaveCount !== undefined) ? r.HalfLeaveCount : 0;
+      const lateStr = r.LateCount > 0 ? (r.LateCount + ' (' + r.TotalLateMinutes + 'น.)') : '0';
       return (
         '<tr>' +
           '<td>' + escapeHtml(r.EmployeeID) + '</td>' +
-          '<td>' + escapeHtml(r.FullName) + '</td>' +
+          '<td>' + escapeHtml(r.FullName) + (r.Nickname ? ' <span style="color:#6b7280;font-size:11.5px;">(' + escapeHtml(r.Nickname) + ')</span>' : '') + '</td>' +
           '<td class="num">' + r.WorkingDays + '</td>' +
           '<td class="num" style="color:#166534;font-weight:600;">' + r.PresentDays + '</td>' +
-          '<td class="num" style="color:#b45309;font-weight:600;">' + r.LateCount + '</td>' +
-          '<td class="num">' + r.TotalLateMinutes + '</td>' +
-          '<td class="num" style="color:#1d4ed8;">' + r.LeaveDays + '</td>' +
+          '<td class="num" style="color:#1d4ed8;">' + fullLv + '</td>' +
+          '<td class="num" style="color:#2563eb;">' + (halfLv > 0 ? (halfLv + ' ครั้ง') : '0') + '</td>' +
+          '<td class="num" style="color:#b45309;font-weight:600;">' + lateStr + '</td>' +
           '<td class="num" style="color:#b91c1c;font-weight:600;">' + r.AbsentDays + '</td>' +
+          '<td class="num"><button type="button" class="btn-icon-sm btn-print-single-emp" data-emp-id="' + escapeHtml(r.EmployeeID) + '" title="พิมพ์ใบสรุปรายบุคคล">🖨️</button></td>' +
         '</tr>'
       );
     }).join('');
+
+    tbody.querySelectorAll('.btn-print-single-emp').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        const empId = btn.getAttribute('data-emp-id');
+        if (empId) handlePrintMonthlyReport(empId);
+      });
+    });
+  }
+
+  async function handleGenerateMonthlySheet() {
+    try {
+      const monthVal = $('dashMonthInput').value || state.config.monthKey;
+      showLoading('กำลังสร้างไฟล์ Google Sheet แยกแท็บรายบุคคล...');
+      const res = await gasRun('generateMonthlyGoogleSheet', state.lineProfile.userId, monthVal);
+      if (res && res.spreadsheetUrl) {
+        $('monthlySheetResultText').textContent = '✅ ' + (res.message || 'สร้างไฟล์ Google Sheet สำเร็จแล้ว');
+        $('monthlySheetResultLink').href = res.spreadsheetUrl;
+        $('monthlySheetResultBox').classList.remove('hidden');
+        toast('สร้าง Google Sheet สรุปรายเดือนเรียบร้อย!');
+      }
+    } catch (err) {
+      toast(err.message || 'สร้างไฟล์ Google Sheet ไม่สำเร็จ', true);
+    } finally {
+      hideLoading();
+    }
+  }
+
+  async function handlePrintMonthlyReport(explicitEmpId) {
+    try {
+      const monthVal = $('dashMonthInput').value || state.config.monthKey;
+      const targetFilter = explicitEmpId || state.selectedEmpFilter || 'ALL';
+      showLoading('กำลังจัดเตรียมหน้าพิมพ์ใบสรุปรายเดือน (A4)...');
+      const rep = await gasRun('getMonthlyPrintReport', state.lineProfile.userId, monthVal, targetFilter);
+      openPrintableMonthlyWindow(rep, targetFilter);
+    } catch (err) {
+      toast(err.message || 'ไม่สามารถสร้างหน้าพิมพ์ได้', true);
+    } finally {
+      hideLoading();
+    }
+  }
+
+  function openPrintableMonthlyWindow(rep, targetFilter) {
+    const win = window.open('', '_blank');
+    if (!win) {
+      toast('เบราว์เซอร์บล็อกหน้าต่างป๊อปอัป กรุณากดอนุญาตป๊อปอัปแล้วลองอีกครั้ง', true);
+      return;
+    }
+
+    const isAll = !targetFilter || targetFilter === 'ALL';
+    const emps = rep.employees || [];
+    let pagesHtml = '';
+
+    // Page 1 (when ALL selected): Overview Summary Table across all staff
+    if (isAll) {
+      let sumWork = 0, sumPres = 0, sumFull = 0, sumHalf = 0, sumLv = 0, sumLC = 0, sumLM = 0, sumAbs = 0;
+      const ovRowsHtml = emps.map(function (e, i) {
+        sumWork += e.WorkingDays;
+        sumPres += e.PresentDays;
+        sumFull += e.FullLeaveDays;
+        sumHalf += e.HalfLeaveCount;
+        sumLv += e.LeaveDays;
+        sumLC += e.LateCount;
+        sumLM += e.TotalLateMinutes;
+        sumAbs += e.AbsentDays;
+        return '<tr>' +
+          '<td class="c">' + (i + 1) + '</td>' +
+          '<td class="c"><strong>' + escapeHtml(e.EmployeeID) + '</strong></td>' +
+          '<td>' + escapeHtml(e.FullName) + (e.Nickname ? ' (' + escapeHtml(e.Nickname) + ')' : '') + '</td>' +
+          '<td>' + escapeHtml(e.Department || 'ทั่วไป') + '</td>' +
+          '<td class="c">' + e.WorkingDays + '</td>' +
+          '<td class="c ok">' + e.PresentDays + '</td>' +
+          '<td class="c lv">' + e.FullLeaveDays + '</td>' +
+          '<td class="c lv">' + e.HalfLeaveCount + '</td>' +
+          '<td class="c lv">' + e.LeaveDays + '</td>' +
+          '<td class="c lt">' + e.LateCount + ' (' + e.TotalLateMinutes + ' น.)</td>' +
+          '<td class="c ab">' + e.AbsentDays + '</td>' +
+        '</tr>';
+      }).join('');
+
+      pagesHtml +=
+        '<div class="a4-page">' +
+          '<div class="doc-hdr">' +
+            '<div class="doc-title">' + escapeHtml(rep.farmName) + ' (' + escapeHtml(rep.companyName) + ')</div>' +
+            '<div class="doc-sub">รายงานสรุปเวลาทำงานภาพรวมประจำเดือน ' + escapeHtml(rep.monthLabelThai) + '</div>' +
+            '<div class="doc-meta">ออกรายงานเมื่อ: ' + escapeHtml(rep.generatedAt) + ' น. • จำนวนพนักงาน ' + emps.length + ' คน</div>' +
+          '</div>' +
+          '<table class="p-tbl">' +
+            '<thead><tr>' +
+              '<th>#</th><th>รหัส</th><th>ชื่อ-นามสกุล (ชื่อเล่น)</th><th>แผนก</th>' +
+              '<th>วันทำงาน</th><th>มา(วัน)</th><th>ลาเต็ม(วัน)</th><th>ลาครึ่ง(ครั้ง)</th><th>รวมลา(วัน)</th><th>สาย(ครั้ง/นาที)</th><th>ขาด(วัน)</th>' +
+            '</tr></thead>' +
+            '<tbody>' +
+              (ovRowsHtml || '<tr><td colspan="11" class="c">ยังไม่มีข้อมูลพนักงานในเดือนนี้</td></tr>') +
+              (emps.length > 0 ? (
+                '<tr class="sum-row">' +
+                  '<td colspan="4" class="c">รวมทั้งหมด (' + emps.length + ' คน)</td>' +
+                  '<td class="c">' + sumWork + '</td>' +
+                  '<td class="c">' + sumPres + '</td>' +
+                  '<td class="c">' + sumFull + '</td>' +
+                  '<td class="c">' + sumHalf + '</td>' +
+                  '<td class="c">' + sumLv + '</td>' +
+                  '<td class="c">' + sumLC + ' (' + sumLM + ' น.)</td>' +
+                  '<td class="c">' + sumAbs + '</td>' +
+                '</tr>'
+              ) : '') +
+            '</tbody>' +
+          '</table>' +
+          '<div class="sig-grid">' +
+            '<div>ลงชื่อ ....................................................<br>ผู้จัดทำ / ฝ่ายบุคคล (HR)</div>' +
+            '<div>ลงชื่อ ....................................................<br>ผู้อนุมัติ / ผู้บริหาร (' + escapeHtml(rep.farmName) + ')</div>' +
+          '</div>' +
+        '</div>';
+    }
+
+    // Individual Employee A4 Pages (1 employee per A4 page, days 1..31)
+    emps.forEach(function (emp, idx) {
+      const needBreak = isAll || idx > 0;
+      const dayRows = (emp.days || []).map(function (d) {
+        let rowCls = '';
+        if (d.statusType === 'holiday') rowCls = 'r-hol';
+        else if (d.statusType === 'late') rowCls = 'r-late';
+        else if (d.statusType === 'leave' || d.statusType === 'half_leave') rowCls = 'r-lv';
+        else if (d.statusType === 'absent') rowCls = 'r-abs';
+        return '<tr class="' + rowCls + '">' +
+          '<td class="c">' + escapeHtml(d.dayLabel) + '</td>' +
+          '<td class="c">' + escapeHtml(d.weekdayThai) + '</td>' +
+          '<td class="c">' + escapeHtml(d.inMorning || '-') + '</td>' +
+          '<td class="c">' + escapeHtml(d.outLunch || '-') + '</td>' +
+          '<td class="c">' + escapeHtml(d.inAfternoon || '-') + '</td>' +
+          '<td class="c">' + escapeHtml(d.outEvening || '-') + '</td>' +
+          '<td>' + escapeHtml(d.statusLabel) + '</td>' +
+          '<td>' + escapeHtml(d.note || '') + '</td>' +
+        '</tr>';
+      }).join('');
+
+      pagesHtml +=
+        '<div class="a4-page' + (needBreak ? ' page-break' : '') + '">' +
+          '<div class="doc-hdr">' +
+            '<div class="doc-title">' + escapeHtml(rep.farmName) + ' (' + escapeHtml(rep.companyName) + ')</div>' +
+            '<div class="doc-sub">ใบสรุปเวลาทำงานรายบุคคล ประจำเดือน ' + escapeHtml(rep.monthLabelThai) + '</div>' +
+          '</div>' +
+          '<div class="emp-box">' +
+            '<div><strong>รหัสพนักงาน:</strong> ' + escapeHtml(emp.EmployeeID) + ' &nbsp;|&nbsp; <strong>ชื่อ-นามสกุล:</strong> ' + escapeHtml(emp.FullName) + (emp.Nickname ? ' (' + escapeHtml(emp.Nickname) + ')' : '') + ' &nbsp;|&nbsp; <strong>แผนก:</strong> ' + escapeHtml(emp.Department || 'ทั่วไป') + '</div>' +
+            '<div class="kpi-strip">' +
+              '<span>วันทำงาน: <strong>' + emp.WorkingDays + ' วัน</strong></span>' +
+              '<span class="ok">มาทำงาน: <strong>' + emp.PresentDays + ' วัน</strong></span>' +
+              '<span class="lv">ลาเต็มวัน: <strong>' + emp.FullLeaveDays + ' วัน</strong></span>' +
+              '<span class="lv">ลาครึ่งวัน: <strong>' + emp.HalfLeaveCount + ' ครั้ง</strong></span>' +
+              '<span class="lv">รวมวันลา: <strong>' + emp.LeaveDays + ' วัน</strong></span>' +
+              '<span class="lt">สาย: <strong>' + emp.LateCount + ' ครั้ง (' + emp.TotalLateMinutes + ' นาที)</strong></span>' +
+              '<span class="ab">ขาดงาน: <strong>' + emp.AbsentDays + ' วัน</strong></span>' +
+            '</div>' +
+          '</div>' +
+          '<table class="p-tbl compact">' +
+            '<thead><tr>' +
+              '<th style="width:11%">วันที่</th><th style="width:6%">วัน</th>' +
+              '<th style="width:11%">เข้าเช้า</th><th style="width:10%">พักเที่ยง</th>' +
+              '<th style="width:11%">เข้าบ่าย</th><th style="width:10%">เลิกงาน</th>' +
+              '<th style="width:21%">สถานะประจำวัน</th><th>หมายเหตุ / รายละเอียดลา</th>' +
+            '</tr></thead>' +
+            '<tbody>' + dayRows + '</tbody>' +
+          '</table>' +
+          '<div class="sig-grid">' +
+            '<div>ลงชื่อ .................................................... พนักงานผู้รับทราบ<br>(' + escapeHtml(emp.FullName) + ')</div>' +
+            '<div>ลงชื่อ .................................................... ผู้ตรวจสอบ / ผู้อนุมัติ<br>(' + escapeHtml(rep.farmName) + ')</div>' +
+          '</div>' +
+        '</div>';
+    });
+
+    const fullHtml = '<!DOCTYPE html><html lang="th"><head><meta charset="utf-8">' +
+      '<title>รายงานสรุปเวลาทำงาน_' + escapeHtml(rep.monthKey) + '</title>' +
+      '<style>' +
+        '@page{size:A4 portrait;margin:10mm 10mm}' +
+        'body{font-family:"Sarabun","Prompt","Leelawadee UI",Tahoma,sans-serif;margin:0;padding:16px;background:#f3f7f4;color:#111827;font-size:12px}' +
+        '.top-bar{max-width:210mm;margin:0 auto 12px;display:flex;justify-content:space-between;align-items:center;background:#14532d;color:#fff;padding:10px 16px;border-radius:10px}' +
+        '.top-bar button{background:#f5b700;color:#14532d;border:none;padding:8px 16px;border-radius:8px;font-weight:700;cursor:pointer;font-size:13.5px}' +
+        '.a4-page{max-width:210mm;margin:0 auto 18px;background:#fff;padding:14px 18px;border-radius:8px;box-shadow:0 2px 10px rgba(0,0,0,0.08)}' +
+        '.page-break{page-break-before:always;break-before:page}' +
+        '.doc-hdr{text-align:center;border-bottom:2px solid #14532d;padding-bottom:6px;margin-bottom:8px}' +
+        '.doc-title{font-size:16px;font-weight:700;color:#14532d}' +
+        '.doc-sub{font-size:13.5px;font-weight:700;color:#166534;margin-top:2px}' +
+        '.doc-meta{font-size:11px;color:#6b7280;margin-top:2px}' +
+        '.emp-box{background:#f0fdf4;border:1px solid #86efac;border-radius:8px;padding:7px 10px;margin-bottom:8px;font-size:11.8px}' +
+        '.kpi-strip{display:flex;flex-wrap:wrap;gap:10px;margin-top:5px;padding-top:5px;border-top:1px dashed #bbf7d0}' +
+        '.p-tbl{width:100%;border-collapse:collapse;font-size:11.2px}' +
+        '.p-tbl.compact td,.p-tbl.compact th{padding:3.2px 5px}' +
+        '.p-tbl th,.p-tbl td{border:1px solid #cbd5e1;padding:5px 6px;text-align:left}' +
+        '.p-tbl th{background:#14532d;color:#fff;text-align:center;font-weight:600}' +
+        '.p-tbl td.c{text-align:center}' +
+        '.sum-row td{background:#ecfdf5;font-weight:700}' +
+        '.r-hol td{background:#f8fafc;color:#64748b}' +
+        '.r-late td{background:#fef9c3}' +
+        '.r-lv td{background:#eff6ff}' +
+        '.r-abs td{background:#fef2f2;color:#991b1b;font-weight:600}' +
+        '.ok{color:#166534;font-weight:700}.lv{color:#1d4ed8;font-weight:700}.lt{color:#b45309;font-weight:700}.ab{color:#b91c1c;font-weight:700}' +
+        '.sig-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;text-align:center;margin-top:18px;font-size:11.5px;line-height:1.7}' +
+        '@media print{body{background:#fff;padding:0}.top-bar{display:none}.a4-page{box-shadow:none;margin:0;padding:0;max-width:100%}}' +
+      '</style></head><body>' +
+      '<div class="top-bar">' +
+        '<div>🌿 <strong>รายงานสรุปประจำเดือน ' + escapeHtml(rep.monthLabelThai) + '</strong> (' + (isAll ? 'ภาพรวม + แยกรายบุคคลครบทุกคน' : 'เฉพาะรายบุคคล') + ')</div>' +
+        '<button onclick="window.print()">🖨️ สั่งพิมพ์ / บันทึกเป็น PDF</button>' +
+      '</div>' +
+      pagesHtml +
+      '</body></html>';
+
+    win.document.open();
+    win.document.write(fullHtml);
+    win.document.close();
   }
 
   async function handleExportCsv() {
@@ -3811,12 +4047,19 @@
 
     $('btnRefreshDash').addEventListener('click', loadDashboard);
     $('dashDateInput').addEventListener('change', loadDashboard);
-    $('dashMonthInput').addEventListener('change', loadDashboard);
+    $('dashMonthInput').addEventListener('change', function () {
+      $('monthlySheetResultBox').classList.add('hidden');
+      loadDashboard();
+    });
     $('dashEmpFilter').addEventListener('change', function (e) {
       state.selectedEmpFilter = e.target.value || 'ALL';
       renderDashboardFromCache();
     });
     $('btnExportCsv').addEventListener('click', handleExportCsv);
+    $('btnGenerateMonthlySheet').addEventListener('click', handleGenerateMonthlySheet);
+    $('btnPrintMonthlyReport').addEventListener('click', function () {
+      handlePrintMonthlyReport(null);
+    });
 
     // Admin actions
     $('btnSetCurrentGps').addEventListener('click', function () {
