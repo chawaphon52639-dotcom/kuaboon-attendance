@@ -1610,16 +1610,24 @@
 
       <!-- 1-Click GPS Setup -->
       <section class="card">
-        <h2 class="card-title">📍 ตั้งค่าพิกัดหน้าสวน (1 คลิก)</h2>
+        <h2 class="card-title">📍 ตั้งค่าพิกัดหน้าสวน & รัศมี</h2>
         <p id="currentFarmCoordText" style="margin:0 0 10px;font-size:12.5px;color:#5b7265;">
           พิกัดปัจจุบัน: -
         </p>
         <div class="form-group">
           <label for="quickRadiusInput">รัศมีอนุญาตให้สแกน (เมตร)</label>
-          <input id="quickRadiusInput" type="number" class="form-control" min="20" max="2000" value="150" />
+          <div style="display:flex;gap:8px;">
+            <input id="quickRadiusInput" type="number" class="form-control" min="20" max="5000" value="150" style="flex:1;" />
+            <button id="btnSaveRadiusOnly" type="button" class="btn btn-gold btn-sm" style="white-space:nowrap;padding:0 14px;">
+              💾 บันทึกเฉพาะรัศมี
+            </button>
+          </div>
+          <div style="font-size:11.5px;color:#5b7265;margin-top:4px;">
+            * แก้ตัวเลขแล้วกด <strong>"💾 บันทึกเฉพาะรัศมี"</strong> ได้จากทุกที่โดยไม่เปลี่ยนพิกัดสวนเดิม
+          </div>
         </div>
         <button id="btnSetCurrentGps" type="button" class="btn btn-primary">
-          📌 ใช้พิกัดมือถือปัจจุบันเป็นจุดหน้าสวน
+          📌 ใช้พิกัดมือถือปัจจุบันเป็นจุดหน้าสวนใหม่
         </button>
       </section>
 
@@ -4062,6 +4070,31 @@
     });
 
     // Admin actions
+    $('btnSaveRadiusOnly').addEventListener('click', async function () {
+      const radius = Math.round(Number($('quickRadiusInput').value || 150));
+      if (!isFinite(radius) || radius < 20) {
+        toast('กรุณาระบุรัศมีอย่างน้อย 20 เมตร', true);
+        return;
+      }
+      try {
+        showLoading('กำลังบันทึกรัศมี ' + radius + ' เมตร (คงพิกัดสวนเดิม)...');
+        const res = await gasRun(
+          'updateAdminSettings',
+          state.lineProfile.userId,
+          { AllowedRadiusMeters: String(radius) },
+          state.unlockedAdminPass
+        );
+        state.config.allowedRadiusMeters = radius;
+        toast('อัปเดตรัศมีเป็น ' + radius + ' เมตร เรียบร้อย (พิกัดหน้าสวนเดิมไม่เปลี่ยนแปลง)');
+        loadAdminView();
+        refreshGps();
+      } catch (err) {
+        toast(err.message || 'บันทึกรัศมีไม่สำเร็จ', true);
+      } finally {
+        hideLoading();
+      }
+    });
+
     $('btnSetCurrentGps').addEventListener('click', function () {
       if (!navigator.geolocation) {
         toast('อุปกรณ์ไม่รองรับ GPS', true);
@@ -4154,6 +4187,7 @@
           AfternoonTime: $('setAfternoonTime').value,
           AfternoonGraceMin: $('setAfternoonGrace').value,
           EveningTime: $('setEveningTime').value,
+          AllowedRadiusMeters: String(Math.round(Number($('quickRadiusInput').value || 150))),
           MaxGpsAccuracyMeters: $('setMaxAccuracy').value,
           LineNotifyMode: $('setNotifyMode').value,
           WorkDays: $('setWorkDays').value.trim(),
