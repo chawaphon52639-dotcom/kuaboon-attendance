@@ -1698,8 +1698,8 @@
             <div class="form-group">
               <label for="setNotifyMode">โหมดแจ้งเตือน LINE</label>
               <select id="setNotifyMode" class="form-control">
-                <option value="DIGEST">DIGEST — สูตรที่ 1 (อัลบั้มรูปครบทุกคน วันละ 4 รอบ • ฟรี 0 บาท)</option>
-                <option value="BOTH">BOTH (เด้งรูปทุกครั้งที่สแกน + สรุปวันละ 4 รอบ)</option>
+                <option value="DIGEST">DIGEST — รวบรวมส่งครั้งเดียวตอนเลิกงาน (อัลบั้มรวมรูปครบทั้ง 4 รอบ • ฟรี 0 บาท)</option>
+                <option value="BOTH">BOTH (เด้งรูปทุกครั้งที่สแกน + สรุปตอนเลิกงาน)</option>
                 <option value="REALTIME">REALTIME (เด้งรูปทันทีทุกครั้งที่สแกน)</option>
               </select>
             </div>
@@ -3476,9 +3476,9 @@
 
       if (adminCfg.lineQuota) {
         const q = adminCfg.lineQuota;
-        const monthlyEst = q.memberCount * 4 * 25;
+        const monthlyEst = q.memberCount * 1 * 26;
         quotaHtml += ' • 📊 โควต้าเดือนนี้ใช้ไป ' + q.used + ' / ' + q.limit + ' ข้อความ' +
-          ' (ห้องปลายทางมีผู้รับ ' + q.memberCount + ' คน ≈ ใช้ ' + monthlyEst + ' ข้อความ/เดือน สำหรับ 4 รอบ/วัน)';
+          ' (ห้องปลายทางมีผู้รับ ' + q.memberCount + ' คน ≈ ใช้เพียง ~' + monthlyEst + ' ข้อความ/เดือน รวบรวมส่งครั้งเดียวตอนเลิกงาน)';
       }
       $('tokenStatusNote').textContent = quotaHtml;
     } catch (err) {
