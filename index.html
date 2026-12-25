@@ -353,73 +353,135 @@
 
   .btn-icon-sm:active { transform: scale(0.97); }
 
-  /* 4 Attendance Buttons */
+  /* 4 Attendance Buttons — Distinct High-Contrast Color Per Time Slot */
   .action-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 11px;
+    gap: 12px;
   }
 
   .action-btn {
-    border: 1.5px solid var(--border);
-    background: var(--white);
-    border-radius: 18px;
-    padding: 15px 12px 13px;
+    border: 2px solid transparent;
+    background: var(--forest);
+    border-radius: 20px;
+    padding: 15px 13px 14px;
     text-align: left;
     cursor: pointer;
-    box-shadow: var(--shadow-sm);
-    transition: transform 0.14s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    box-shadow: 0 6px 16px rgba(15, 45, 25, 0.16);
+    transition: transform 0.14s ease, box-shadow 0.2s ease, filter 0.15s ease;
     position: relative;
     overflow: hidden;
     display: flex;
     flex-direction: column;
-    gap: 6px;
-    min-height: 112px;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 132px;
   }
 
-  .action-btn:active { transform: scale(0.97); }
+  .action-btn:active { transform: scale(0.96); }
+
+  /* Slot 1: เข้างานเช้า — Deep Emerald Green */
+  .action-btn[data-action="IN_MORNING"] {
+    background: linear-gradient(140deg, #0b4f2c 0%, #15803d 100%);
+    border-color: #083b20;
+    box-shadow: 0 7px 16px rgba(21, 128, 61, 0.28);
+  }
+  .action-btn[data-action="IN_MORNING"] .sub {
+    color: #0b4f2c;
+  }
+
+  /* Slot 2: พักเที่ยง — Rich Ocean Blue */
+  .action-btn[data-action="OUT_LUNCH"] {
+    background: linear-gradient(140deg, #075985 0%, #0284c7 100%);
+    border-color: #0c4a6e;
+    box-shadow: 0 7px 16px rgba(2, 132, 199, 0.28);
+  }
+  .action-btn[data-action="OUT_LUNCH"] .sub {
+    color: #075985;
+  }
+
+  /* Slot 3: เข้างานบ่าย — Warm Burnt Orange / Terracotta */
+  .action-btn[data-action="IN_AFTERNOON"] {
+    background: linear-gradient(140deg, #b43403 0%, #ea580c 100%);
+    border-color: #9a3412;
+    box-shadow: 0 7px 16px rgba(234, 88, 12, 0.28);
+  }
+  .action-btn[data-action="IN_AFTERNOON"] .sub {
+    color: #9a3412;
+  }
+
+  /* Slot 4: เลิกงาน — Royal Indigo Purple */
+  .action-btn[data-action="OUT_EVENING"] {
+    background: linear-gradient(140deg, #4338ca 0%, #6d28d9 100%);
+    border-color: #312e81;
+    box-shadow: 0 7px 16px rgba(109, 40, 217, 0.28);
+  }
+  .action-btn[data-action="OUT_EVENING"] .sub {
+    color: #3730a3;
+  }
 
   .action-btn .emoji {
-    font-size: 26px;
+    font-size: 30px;
     line-height: 1;
+    filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.22));
   }
 
   .action-btn .label {
-    font-size: 15px;
-    font-weight: 600;
-    color: var(--forest);
+    font-size: 19.5px;
+    font-weight: 700;
+    color: #ffffff;
+    letter-spacing: 0.2px;
+    line-height: 1.2;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.28);
   }
 
   .action-btn .sub {
-    font-size: 11.5px;
-    color: var(--muted);
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    background: rgba(255, 255, 255, 0.96);
+    padding: 4px 11px;
+    border-radius: 999px;
+    font-size: 15.5px;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
+    font-variant-numeric: tabular-nums;
   }
 
-  .action-btn.primary-slot {
-    border-color: #93d5ab;
-    background: linear-gradient(160deg, #ffffff 0%, #f0fdf4 100%);
-  }
-
+  /* Completed state: clearly distinct subdued mint card so remaining colorful slots stand out */
   .action-btn.done {
-    background: linear-gradient(160deg, #ecfdf5 0%, #dcfce7 100%);
-    border-color: var(--brand-green);
+    background: linear-gradient(160deg, #ecfdf5 0%, #d1fae5 100%) !important;
+    border-color: #10a84a !important;
+    box-shadow: none !important;
     cursor: default;
+  }
+
+  .action-btn.done .label {
+    color: #14532d;
+    text-shadow: none;
+  }
+
+  .action-btn.done .sub {
+    background: #14532d;
+    color: #ffffff !important;
+    box-shadow: none;
   }
 
   .action-btn .done-badge {
     position: absolute;
     top: 10px;
     right: 10px;
-    font-size: 10.5px;
-    font-weight: 600;
-    padding: 2px 7px;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 3px 9px;
     border-radius: 999px;
-    background: var(--forest);
-    color: var(--white);
+    background: #15803d;
+    color: #ffffff;
   }
 
   .action-btn .done-badge.late {
-    background: var(--warn);
+    background: #d97706;
   }
 
   /* Buttons */
@@ -1379,25 +1441,25 @@
           <button type="button" class="action-btn primary-slot" data-action="IN_MORNING">
             <span class="emoji">🌅</span>
             <span class="label">เข้างานเช้า</span>
-            <span id="sub_IN_MORNING" class="sub">กำหนด 08:00 น.</span>
+            <span id="sub_IN_MORNING" class="sub">⏰ 08:00 น.</span>
           </button>
           <button type="button" class="action-btn" data-action="OUT_LUNCH">
             <span class="emoji">🍚</span>
             <span class="label">พักเที่ยง</span>
-            <span id="sub_OUT_LUNCH" class="sub">กำหนด 12:00 น.</span>
+            <span id="sub_OUT_LUNCH" class="sub">⏰ 12:00 น.</span>
           </button>
           <button type="button" class="action-btn primary-slot" data-action="IN_AFTERNOON">
             <span class="emoji">☀️</span>
             <span class="label">เข้างานบ่าย</span>
-            <span id="sub_IN_AFTERNOON" class="sub">กำหนด 13:00 น.</span>
+            <span id="sub_IN_AFTERNOON" class="sub">⏰ 13:00 น.</span>
           </button>
           <button type="button" class="action-btn" data-action="OUT_EVENING">
             <span class="emoji">🏁</span>
             <span class="label">เลิกงาน</span>
-            <span id="sub_OUT_EVENING" class="sub">กำหนด 17:00 น.</span>
+            <span id="sub_OUT_EVENING" class="sub">⏰ 17:00 น.</span>
           </button>
         </div>
-        <button id="btnOpenLeave" type="button" class="btn btn-gold" style="margin-top:12px;">
+        <button id="btnOpenLeave" type="button" class="btn btn-gold" style="margin-top:13px;font-size:16px;font-weight:700;border:2px solid #b47d00;">
           📝 แจ้งลางาน (ป่วย / กิจ / พักร้อน)
         </button>
       </section>
@@ -2262,10 +2324,10 @@
       $('brandLogoWrap').innerHTML = '<img src="' + escapeHtml(cfg.logoUrl) + '" alt="โลโก้เกื้อบุญ" />';
     }
     if (cfg.schedule) {
-      $('sub_IN_MORNING').textContent = 'กำหนด ' + cfg.schedule.morningTime + ' น.';
-      $('sub_OUT_LUNCH').textContent = 'กำหนด ' + cfg.schedule.lunchOutTime + ' น.';
-      $('sub_IN_AFTERNOON').textContent = 'กำหนด ' + cfg.schedule.afternoonTime + ' น.';
-      $('sub_OUT_EVENING').textContent = 'กำหนด ' + cfg.schedule.eveningTime + ' น.';
+      $('sub_IN_MORNING').textContent = '⏰ ' + cfg.schedule.morningTime + ' น.';
+      $('sub_OUT_LUNCH').textContent = '⏰ ' + cfg.schedule.lunchOutTime + ' น.';
+      $('sub_IN_AFTERNOON').textContent = '⏰ ' + cfg.schedule.afternoonTime + ' น.';
+      $('sub_OUT_EVENING').textContent = '⏰ ' + cfg.schedule.eveningTime + ' น.';
     }
     $('selfieHintText').textContent = cfg.requireSelfie ? 'บังคับเซลฟี่สด' : 'เซลฟี่ (ไม่บังคับ)';
   }
@@ -2444,9 +2506,20 @@
         badge.className = 'done-badge' + (log.Status === 'สาย' ? ' late' : '');
         badge.textContent = log.Status === 'สาย' ? ('สาย ' + log.LateMinutes + 'น.') : '✓ บันทึกแล้ว';
         btn.appendChild(badge);
-        btn.querySelector('.sub').textContent = 'เวลา ' + String(log.Time).slice(0, 5) + ' น.';
+        btn.querySelector('.sub').textContent = '✓ ' + String(log.Time).slice(0, 5) + ' น.';
       } else {
         btn.classList.remove('done');
+        if (state.config && state.config.schedule) {
+          const mapTime = {
+            IN_MORNING: state.config.schedule.morningTime,
+            OUT_LUNCH: state.config.schedule.lunchOutTime,
+            IN_AFTERNOON: state.config.schedule.afternoonTime,
+            OUT_EVENING: state.config.schedule.eveningTime
+          };
+          if (mapTime[action]) {
+            btn.querySelector('.sub').textContent = '⏰ ' + mapTime[action] + ' น.';
+          }
+        }
       }
     });
 
@@ -3390,7 +3463,7 @@
         '<button onclick="window.print()">🖨️ สั่งพิมพ์ / บันทึกเป็น PDF</button>' +
       '</div>' +
       pagesHtml +
-      '</body></html>';
+      '<' + '/body><' + '/html>';
 
     win.document.open();
     win.document.write(fullHtml);
