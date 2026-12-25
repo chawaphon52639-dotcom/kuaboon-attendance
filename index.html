@@ -1,0 +1,3217 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>ลงเวลาพนักงานเกื้อบุญ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+  :root {
+    --forest: #14532d;
+    --forest-mid: #166534;
+    --brand-green: #10a84a;
+    --brand-green-soft: #dcfce7;
+    --mint-bg: #f3f9f5;
+    --mint-subtle: #eaf4ee;
+    --gold: #d4a017;
+    --gold-bright: #f5b700;
+    --gold-soft: #fef9e7;
+    --white: #ffffff;
+    --text: #11261a;
+    --muted: #5b7265;
+    --border: #d7e6dc;
+    --danger: #dc2626;
+    --danger-soft: #fee2e2;
+    --warn: #d97706;
+    --warn-soft: #fef3c7;
+    --info: #2563eb;
+    --info-soft: #dbeafe;
+    --radius-lg: 20px;
+    --radius-md: 14px;
+    --radius-sm: 10px;
+    --shadow-sm: 0 2px 8px rgba(20, 83, 45, 0.06);
+    --shadow-md: 0 8px 24px rgba(20, 83, 45, 0.1);
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: linear-gradient(180deg, #e7f4ec 0%, var(--mint-bg) 42%, #f8fbf9 100%);
+    color: var(--text);
+    font-family: 'Prompt', 'Sarabun', -apple-system, BlinkMacSystemFont, sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  button, input, select, textarea {
+    font-family: inherit;
+  }
+
+  .hidden { display: none !important; }
+
+  /* App Shell */
+  .app-shell {
+    max-width: 520px;
+    margin: 0 auto;
+    min-height: 100vh;
+    padding-bottom: calc(86px + env(safe-area-inset-bottom, 0px));
+    position: relative;
+  }
+
+  /* Header */
+  .app-header {
+    background: linear-gradient(135deg, #104225 0%, #166534 62%, #15803d 100%);
+    color: var(--white);
+    padding: 16px 18px 22px;
+    border-bottom-left-radius: 26px;
+    border-bottom-right-radius: 26px;
+    box-shadow: 0 10px 26px rgba(16, 66, 37, 0.22);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .app-header::after {
+    content: '';
+    position: absolute;
+    right: -36px;
+    top: -36px;
+    width: 140px;
+    height: 140px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(245, 183, 0, 0.22) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  .brand-logo-wrap {
+    width: 46px;
+    height: 46px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.96);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14);
+    border: 1.5px solid rgba(245, 183, 0, 0.65);
+    overflow: hidden;
+  }
+
+  .brand-logo-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .brand-text h1 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: 0.2px;
+  }
+
+  .brand-text p {
+    margin: 2px 0 0;
+    font-size: 11.5px;
+    color: rgba(255, 255, 255, 0.84);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .header-badge {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: rgba(245, 183, 0, 0.2);
+    border: 1px solid rgba(245, 183, 0, 0.55);
+    color: #fef3c7;
+    white-space: nowrap;
+  }
+
+  /* Main Container */
+  .main-content {
+    padding: 14px 14px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  /* Cards */
+  .card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 16px;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .card-title {
+    margin: 0 0 12px;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--forest);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .card-title-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* Banner notice */
+  .dev-banner {
+    background: var(--gold-soft);
+    border: 1px solid #f2d06b;
+    color: #7c5800;
+    border-radius: var(--radius-md);
+    padding: 10px 12px;
+    font-size: 12.5px;
+    line-height: 1.45;
+  }
+
+  /* Profile Card */
+  .profile-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .avatar {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2.5px solid var(--gold);
+    background: var(--mint-subtle);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--forest);
+    flex-shrink: 0;
+  }
+
+  .profile-info {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .profile-name {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text);
+    line-height: 1.25;
+  }
+
+  .profile-meta {
+    font-size: 12.5px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .emp-id-pill {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--forest);
+    background: var(--mint-subtle);
+    border: 1px solid var(--border);
+    padding: 4px 9px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  /* Clock Card */
+  .clock-card {
+    text-align: center;
+    background: linear-gradient(145deg, #ffffff 0%, #f1faf4 100%);
+    border: 1px solid #cde5d5;
+    padding: 18px 14px 14px;
+  }
+
+  .thai-date {
+    font-size: 13px;
+    color: var(--muted);
+    font-weight: 500;
+  }
+
+  .live-clock {
+    font-size: 42px;
+    font-weight: 700;
+    color: var(--forest);
+    letter-spacing: 1px;
+    line-height: 1.15;
+    margin: 4px 0 12px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* GPS Pill */
+  .gps-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .gps-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 13px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 600;
+    border: 1px solid transparent;
+    transition: all 0.2s ease;
+  }
+
+  .gps-pill.loading {
+    background: var(--mint-subtle);
+    color: var(--forest-mid);
+    border-color: var(--border);
+  }
+
+  .gps-pill.ok {
+    background: var(--brand-green-soft);
+    color: #14532d;
+    border-color: #86efac;
+  }
+
+  .gps-pill.bad {
+    background: var(--danger-soft);
+    color: #991b1b;
+    border-color: #fca5a5;
+  }
+
+  .gps-pill.warn {
+    background: var(--warn-soft);
+    color: #92400e;
+    border-color: #fcd34d;
+  }
+
+  .gps-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  .gps-pill.loading .gps-dot {
+    animation: pulse 1.2s infinite ease-in-out;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 0.35; transform: scale(0.85); }
+    50% { opacity: 1; transform: scale(1.15); }
+  }
+
+  .btn-icon-sm {
+    background: var(--white);
+    border: 1px solid var(--border);
+    color: var(--forest);
+    border-radius: 999px;
+    padding: 6px 11px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .btn-icon-sm:active { transform: scale(0.97); }
+
+  /* 4 Attendance Buttons */
+  .action-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 11px;
+  }
+
+  .action-btn {
+    border: 1.5px solid var(--border);
+    background: var(--white);
+    border-radius: 18px;
+    padding: 15px 12px 13px;
+    text-align: left;
+    cursor: pointer;
+    box-shadow: var(--shadow-sm);
+    transition: transform 0.14s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-height: 112px;
+  }
+
+  .action-btn:active { transform: scale(0.97); }
+
+  .action-btn .emoji {
+    font-size: 26px;
+    line-height: 1;
+  }
+
+  .action-btn .label {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--forest);
+  }
+
+  .action-btn .sub {
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+
+  .action-btn.primary-slot {
+    border-color: #93d5ab;
+    background: linear-gradient(160deg, #ffffff 0%, #f0fdf4 100%);
+  }
+
+  .action-btn.done {
+    background: linear-gradient(160deg, #ecfdf5 0%, #dcfce7 100%);
+    border-color: var(--brand-green);
+    cursor: default;
+  }
+
+  .action-btn .done-badge {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    font-size: 10.5px;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: var(--forest);
+    color: var(--white);
+  }
+
+  .action-btn .done-badge.late {
+    background: var(--warn);
+  }
+
+  /* Buttons */
+  .btn {
+    border: none;
+    border-radius: 14px;
+    padding: 13px 16px;
+    font-size: 14.5px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: transform 0.12s ease, opacity 0.15s ease;
+    width: 100%;
+  }
+
+  .btn:active { transform: scale(0.98); }
+  .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+  .btn-primary {
+    background: linear-gradient(135deg, #14532d 0%, #10a84a 100%);
+    color: var(--white);
+    box-shadow: 0 6px 16px rgba(16, 168, 74, 0.25);
+  }
+
+  .btn-gold {
+    background: linear-gradient(135deg, #c9920d 0%, #f5b700 100%);
+    color: #362500;
+    box-shadow: 0 6px 14px rgba(212, 160, 23, 0.26);
+  }
+
+  .btn-outline {
+    background: var(--white);
+    color: var(--forest);
+    border: 1.5px solid var(--border);
+  }
+
+  .btn-danger {
+    background: var(--danger-soft);
+    color: #b91c1c;
+    border: 1px solid #fecaca;
+  }
+
+  .btn-sm {
+    padding: 8px 12px;
+    font-size: 12.5px;
+    border-radius: 10px;
+    width: auto;
+  }
+
+  /* Leave Alert Banner */
+  .leave-today-banner {
+    background: var(--info-soft);
+    border: 1px solid #93c5fd;
+    color: #1e40af;
+    border-radius: var(--radius-md);
+    padding: 10px 12px;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* Timeline list */
+  .timeline {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .timeline-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 12px;
+    background: var(--mint-bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+  }
+
+  .timeline-left {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .timeline-title {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .timeline-meta {
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+
+  .status-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .chip-present { background: var(--brand-green-soft); color: #166534; }
+  .chip-late { background: var(--warn-soft); color: #92400e; }
+  .chip-leave { background: var(--info-soft); color: #1e40af; }
+  .chip-absent { background: var(--danger-soft); color: #991b1b; }
+  .chip-pending { background: #f3f4f6; color: #4b5563; }
+
+  /* KPI Grid */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+
+  .kpi-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 13px;
+    box-shadow: var(--shadow-sm);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .kpi-card::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 4px;
+    background: var(--forest);
+  }
+
+  .kpi-card.late::before { background: var(--warn); }
+  .kpi-card.leave::before { background: var(--info); }
+  .kpi-card.absent::before { background: var(--danger); }
+
+  .kpi-label {
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 500;
+  }
+
+  .kpi-value {
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.2;
+    margin-top: 2px;
+  }
+
+  .kpi-sub {
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  /* Filter & Segmented Control */
+  .segmented {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    background: var(--mint-subtle);
+    border-radius: 12px;
+    padding: 4px;
+    gap: 4px;
+  }
+
+  .seg-btn {
+    border: none;
+    background: transparent;
+    padding: 8px;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+    cursor: pointer;
+  }
+
+  .seg-btn.active {
+    background: var(--white);
+    color: var(--forest);
+    box-shadow: 0 2px 6px rgba(20, 83, 45, 0.08);
+  }
+
+  .date-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  /* Roster list */
+  .roster-item {
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px;
+    background: var(--white);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .roster-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .roster-name {
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .roster-dept {
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+
+  .roster-times {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+  }
+
+  .time-box {
+    background: var(--mint-bg);
+    border-radius: 8px;
+    padding: 6px 4px;
+    text-align: center;
+    font-size: 11px;
+  }
+
+  .time-box span {
+    display: block;
+    color: var(--muted);
+    font-size: 10px;
+  }
+
+  .time-box strong {
+    display: block;
+    font-size: 12px;
+    color: var(--forest);
+    margin-top: 1px;
+  }
+
+  /* Table */
+  .table-wrap {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+    min-width: 440px;
+  }
+
+  .data-table th, .data-table td {
+    padding: 8px 7px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+    white-space: nowrap;
+  }
+
+  .data-table th {
+    background: var(--mint-subtle);
+    color: var(--forest);
+    font-weight: 600;
+  }
+
+  .data-table td.num, .data-table th.num {
+    text-align: center;
+  }
+
+  /* Form controls */
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    margin-bottom: 12px;
+  }
+
+  .form-group label {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--forest);
+  }
+
+  .form-control {
+    width: 100%;
+    padding: 11px 12px;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    font-size: 14px;
+    color: var(--text);
+    background: var(--white);
+    outline: none;
+    transition: border-color 0.15s ease;
+  }
+
+  .form-control:focus {
+    border-color: var(--brand-green);
+  }
+
+  .form-row-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .checkbox-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--text);
+    padding: 8px 0;
+  }
+
+  .checkbox-row input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--brand-green);
+  }
+
+  /* Admin Action Items */
+  .pending-item {
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 11px 12px;
+    background: var(--mint-bg);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .pending-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .btn-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  /* Empty State */
+  .empty-state {
+    text-align: center;
+    padding: 20px 12px;
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  /* Bottom Nav */
+  .bottom-nav {
+    position: fixed;
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: 0;
+    width: 100%;
+    max-width: 520px;
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(12px);
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-around;
+    padding: 8px 10px calc(10px + env(safe-area-inset-bottom, 0px));
+    z-index: 40;
+    box-shadow: 0 -6px 20px rgba(20, 83, 45, 0.08);
+  }
+
+  .nav-btn {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-size: 11.5px;
+    font-weight: 500;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    padding: 6px 16px;
+    border-radius: 14px;
+    cursor: pointer;
+    position: relative;
+  }
+
+  .nav-btn .nav-icon { font-size: 19px; line-height: 1; }
+
+  .nav-btn.active {
+    color: var(--forest);
+    background: var(--mint-subtle);
+    font-weight: 600;
+  }
+
+  .nav-badge {
+    position: absolute;
+    top: 2px;
+    right: 10px;
+    min-width: 17px;
+    height: 17px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: var(--danger);
+    color: var(--white);
+    font-size: 10px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Modals */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(10, 30, 18, 0.56);
+    backdrop-filter: blur(3px);
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    z-index: 80;
+    padding: 12px;
+  }
+
+  @media (min-width: 560px) {
+    .modal-backdrop { align-items: center; }
+  }
+
+  .modal-sheet {
+    background: var(--white);
+    width: 100%;
+    max-width: 480px;
+    max-height: 90vh;
+    overflow-y: auto;
+    border-radius: 24px;
+    padding: 18px 18px calc(18px + env(safe-area-inset-bottom, 0px));
+    box-shadow: var(--shadow-md);
+  }
+
+  .modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+
+  .modal-header h3 {
+    margin: 0;
+    font-size: 16.5px;
+    color: var(--forest);
+  }
+
+  .close-btn {
+    border: none;
+    background: var(--mint-subtle);
+    color: var(--forest);
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    font-size: 18px;
+    cursor: pointer;
+    line-height: 1;
+  }
+
+  /* Live WebRTC Selfie Camera Box */
+  .selfie-box {
+    border: 2px solid #86c79c;
+    border-radius: 18px;
+    background: var(--mint-bg);
+    padding: 12px;
+    text-align: center;
+    margin-bottom: 12px;
+  }
+
+  .camera-stage {
+    position: relative;
+    width: 100%;
+    max-width: 310px;
+    aspect-ratio: 3 / 4;
+    max-height: 310px;
+    margin: 0 auto 10px;
+    border-radius: 14px;
+    overflow: hidden;
+    background: #0b1f13;
+    border: 2px solid var(--brand-green);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .live-camera-video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform: scaleX(-1);
+    display: block;
+  }
+
+  .selfie-preview {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .camera-live-pill {
+    position: absolute;
+    top: 9px;
+    left: 9px;
+    background: rgba(15, 35, 22, 0.78);
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 9px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    backdrop-filter: blur(4px);
+    z-index: 2;
+  }
+
+  .camera-live-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #ef4444;
+    animation: pulse 1s infinite ease-in-out;
+  }
+
+  .camera-overlay-bar {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(180deg, transparent 0%, rgba(10, 30, 18, 0.85) 100%);
+    color: #f0fdf4;
+    font-size: 11px;
+    padding: 16px 10px 7px;
+    text-align: left;
+    z-index: 2;
+    line-height: 1.35;
+  }
+
+  .camera-error-box {
+    color: #fee2e2;
+    padding: 16px;
+    font-size: 12.5px;
+    line-height: 1.5;
+    text-align: center;
+  }
+
+  .camera-controls {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  /* Auth Center Screens */
+  .center-card {
+    text-align: center;
+    padding: 26px 20px;
+  }
+
+  .center-icon {
+    width: 68px;
+    height: 68px;
+    margin: 0 auto 12px;
+    border-radius: 22px;
+    background: var(--mint-subtle);
+    border: 2px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 32px;
+  }
+
+  /* Loading Overlay */
+  .loading-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(255, 255, 255, 0.88);
+    backdrop-filter: blur(4px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    z-index: 120;
+  }
+
+  .spinner {
+    width: 42px;
+    height: 42px;
+    border: 4px solid #d1e7d9;
+    border-top-color: var(--forest);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+
+  /* Toast */
+  .toast-container {
+    position: fixed;
+    top: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: calc(100% - 28px);
+    max-width: 440px;
+    z-index: 150;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    pointer-events: none;
+  }
+
+  .toast {
+    background: #14532d;
+    color: var(--white);
+    padding: 12px 15px;
+    border-radius: 14px;
+    font-size: 13px;
+    font-weight: 500;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.18);
+    border-left: 4px solid var(--gold-bright);
+    animation: slideDown 0.2s ease;
+  }
+
+  .toast.error {
+    background: #991b1b;
+    border-left-color: #fca5a5;
+  }
+
+  @keyframes slideDown {
+    from { opacity: 0; transform: translateY(-10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Printable QR Poster */
+  .qr-poster {
+    border: 3px solid var(--brand-green);
+    border-radius: 20px;
+    padding: 20px 16px;
+    text-align: center;
+    background: var(--white);
+  }
+
+  .qr-poster-title {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--forest);
+    margin: 4px 0;
+  }
+
+  .qr-poster-sub {
+    font-size: 13px;
+    color: var(--muted);
+    margin: 0 0 14px;
+  }
+
+  .qr-canvas-box {
+    display: inline-flex;
+    padding: 14px;
+    border-radius: 16px;
+    border: 2px solid var(--gold);
+    background: #ffffff;
+    margin-bottom: 12px;
+  }
+
+  .qr-url-text {
+    font-size: 10.5px;
+    color: var(--muted);
+    word-break: break-all;
+    margin-top: 8px;
+  }
+
+  @media print {
+    body { background: #fff !important; }
+    .app-shell, .bottom-nav, .toast-container, .loading-overlay, .no-print {
+      display: none !important;
+    }
+    .modal-backdrop {
+      position: static !important;
+      background: #fff !important;
+      padding: 0 !important;
+    }
+    .modal-sheet {
+      max-height: none !important;
+      box-shadow: none !important;
+      border-radius: 0 !important;
+    }
+    .qr-poster {
+      border-width: 4px;
+      padding: 36px 24px;
+    }
+  }
+</style>
+
+</head>
+<body>
+  <div id="toastContainer" class="toast-container"></div>
+
+  <div id="loadingOverlay" class="loading-overlay">
+    <div class="spinner"></div>
+    <div id="loadingText" style="font-size:13.5px;color:#14532d;font-weight:500;">กำลังเชื่อมต่อระบบเกื้อบุญ...</div>
+  </div>
+
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="app-header">
+      <div class="header-row">
+        <div class="brand">
+          <div id="brandLogoWrap" class="brand-logo-wrap">
+            <img src="data:image/jpeg;base64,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" alt="โลโก้เกื้อบุญ" />
+          </div>
+          <div class="brand-text">
+            <h1 id="headerFarmName">สวนเกื้อบุญ</h1>
+            <p id="headerCompanyName">บริษัท กาฬสินธุ์ เกื้อบุญ จำกัด</p>
+          </div>
+        </div>
+        <div id="roleBadge" class="header-badge">ลงเวลา</div>
+      </div>
+    </header>
+
+    <!-- Dev / Non-LIFF Info Banner (shown only when LIFF_ID is empty) -->
+    <div class="main-content" style="padding-bottom:0;">
+      <div id="devModeBanner" class="dev-banner hidden">
+        <strong>โหมดทดสอบ (ยังไม่ได้ตั้งค่า LIFF_ID)</strong> — ระบบกำลังใช้บัญชีทดสอบชั่วคราวบนเบราว์เซอร์ เมื่อนำ <code>LIFF_ID</code> ไปตั้งใน Script Properties แล้ว ระบบจะล็อกอินด้วยบัญชี LINE จริงอัตโนมัติ
+      </div>
+    </div>
+
+    <!-- Screen: 1-Tap LINE Connect (shown only on very first visit via liff.line.me inside LINE app) -->
+    <main id="screenLineConnect" class="main-content hidden">
+      <div class="card center-card" style="padding:26px 18px;">
+        <img class="official-banner-logo" src="" alt="บริษัท กาฬสินธุ์ เกื้อบุญ จำกัด" style="max-width:220px;height:auto;margin:0 auto 14px;display:block;" />
+        <h2 style="margin:0 0 8px;color:#14532d;font-size:18.5px;">เชื่อมต่อบัญชี LINE พนักงาน</h2>
+        <p style="margin:0 0 18px;color:#5b7265;font-size:13.5px;line-height:1.5;">
+          แตะปุ่มด้านล่างเพียง <strong>1 ครั้ง</strong> เพื่อยืนยันตัวตนด้วยบัญชี LINE ของคุณ (ครั้งต่อไปจะเข้าหน้าลงเวลาอัตโนมัติทันที)
+        </p>
+        <a id="btnConnectLineOAuth" href="#" target="_top" rel="noopener" class="btn btn-primary" style="text-decoration:none;font-size:15.5px;padding:14px 18px;">
+          💚 แตะเพื่อเข้าสู่ระบบด้วย LINE
+        </a>
+      </div>
+    </main>
+
+    <!-- Screen: Opened on External Browser (outside LINE App) -->
+    <main id="screenExternalBrowser" class="main-content hidden">
+      <div class="card center-card" style="padding:20px 16px;">
+        <img class="official-banner-logo" src="" alt="บริษัท กาฬสินธุ์ เกื้อบุญ จำกัด" style="max-width:220px;height:auto;margin:0 auto 10px;display:block;" />
+        <div style="font-size:13px;color:#10a84a;font-weight:600;margin-bottom:4px;">สำหรับพนักงาน สแกนด้วยแอป LINE เพื่อลงเวลา</div>
+        <div class="qr-canvas-box" style="margin:8px auto 12px;">
+          <div id="externalQrTarget"></div>
+        </div>
+        <a id="btnOpenInLineApp" href="#" target="_top" rel="noopener" class="btn btn-primary" style="text-decoration:none;margin-bottom:16px;">
+          📱 เปิดลงเวลาในแอป LINE
+        </a>
+
+        <div style="border-top:1px solid #d7e6dc;padding-top:14px;text-align:left;">
+          <div style="font-size:13.5px;font-weight:600;color:#14532d;margin-bottom:8px;">
+            🔐 เข้าดูระบบบนคอมพิวเตอร์ (เฉพาะผู้ดูแล)
+          </div>
+          <form id="adminPinForm" style="display:flex;gap:8px;">
+            <input id="adminPinInput" type="password" autocomplete="off" class="form-control" placeholder="กรอกรหัสผ่านผู้ดูแล" required style="flex:1;" />
+            <button type="submit" class="btn btn-gold btn-sm" style="white-space:nowrap;padding:0 16px;">เข้าใช้งาน</button>
+          </form>
+        </div>
+      </div>
+    </main>
+
+    <!-- Screen: Registration -->
+    <main id="screenRegister" class="main-content hidden">
+      <div class="card">
+        <div class="center-card" style="padding:8px 4px 16px;">
+          <img class="official-banner-logo" src="" alt="บริษัท กาฬสินธุ์ เกื้อบุญ จำกัด" style="max-width:220px;height:auto;margin:0 auto 10px;display:block;border-radius:10px;" />
+          <h2 style="margin:0 0 6px;color:#14532d;font-size:19px;">ลงทะเบียนพนักงานครั้งแรก</h2>
+          <p id="registerSubtitle" style="margin:0;color:#5b7265;font-size:13px;">
+            ผูกบัญชี LINE ของคุณเข้ากับชื่อจริง เพื่อเริ่มใช้งานระบบลงเวลาสวนเกื้อบุญ
+          </p>
+        </div>
+        <div id="firstAdminHint" class="dev-banner hidden" style="margin-bottom:12px;">
+          ✨ ยังไม่มีรายชื่อในระบบ ผู้ลงทะเบียนคนแรกจะได้รับสิทธิ์ <strong>ผู้ดูแลระบบ (Admin)</strong> และเข้าใช้งานได้ทันที
+        </div>
+        <form id="registerForm">
+          <div class="form-group">
+            <label for="regLineName">ชื่อบัญชี LINE</label>
+            <input id="regLineName" class="form-control" type="text" readonly style="background:#f3f9f5;" />
+          </div>
+          <div class="form-group">
+            <label for="regFullName">ชื่อ-นามสกุลจริง *</label>
+            <input id="regFullName" class="form-control" type="text" placeholder="เช่น นายสมชาย ใจดี" required />
+          </div>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="regNickname">ชื่อเล่น *</label>
+              <input id="regNickname" class="form-control" type="text" placeholder="เช่น ชาย" required />
+            </div>
+            <div class="form-group">
+              <label for="regDept">แผนก / ฝ่าย</label>
+              <select id="regDept" class="form-control">
+                <option value="สวน/แปลงปลูก">สวน/แปลงปลูก</option>
+                <option value="หน้าร้าน/ขาย">หน้าร้าน/ขาย</option>
+                <option value="แพ็กกิ้ง/คลัง">แพ็กกิ้ง/คลัง</option>
+                <option value="ขนส่ง">ขนส่ง</option>
+                <option value="สำนักงาน/บัญชี">สำนักงาน/บัญชี</option>
+                <option value="ทั่วไป">ทั่วไป</option>
+              </select>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary" style="margin-top:6px;">
+            ✅ ยืนยันการลงทะเบียน
+          </button>
+        </form>
+      </div>
+    </main>
+
+    <!-- Screen: Pending Approval -->
+    <main id="screenPending" class="main-content hidden">
+      <div class="card center-card">
+        <div class="center-icon">⏳</div>
+        <h2 style="margin:0 0 8px;color:#14532d;font-size:19px;">รอการอนุมัติจากผู้ดูแล</h2>
+        <p id="pendingText" style="margin:0 0 18px;color:#5b7265;font-size:13.5px;line-height:1.5;">
+          ส่งคำขอลงทะเบียนเรียบร้อยแล้ว กรุณาแจ้งน้ารามหรือผู้ดูแลให้กดอนุมัติในหน้า Admin
+        </p>
+        <button id="btnRefreshAuth" type="button" class="btn btn-primary">
+          🔄 ตรวจสอบสถานะอีกครั้ง
+        </button>
+      </div>
+    </main>
+
+    <!-- Screen: Inactive -->
+    <main id="screenInactive" class="main-content hidden">
+      <div class="card center-card">
+        <div class="center-icon">🚫</div>
+        <h2 style="margin:0 0 8px;color:#991b1b;font-size:19px;">บัญชีถูกระงับการใช้งาน</h2>
+        <p style="margin:0;color:#5b7265;font-size:13.5px;">
+          กรุณาติดต่อผู้ดูแลระบบสวนเกื้อบุญหากมีข้อสงสัย
+        </p>
+      </div>
+    </main>
+
+    <!-- TAB 1: ลงเวลา -->
+    <main id="tabCheckin" class="main-content hidden">
+      <!-- Employee Profile -->
+      <section class="card">
+        <div class="profile-row">
+          <div id="empAvatarWrap" class="avatar">ก</div>
+          <div class="profile-info">
+            <div id="empFullName" class="profile-name">-</div>
+            <div id="empMeta" class="profile-meta">-</div>
+          </div>
+          <div id="empIdPill" class="emp-id-pill">KB001</div>
+        </div>
+      </section>
+
+      <!-- Live Clock + GPS Status -->
+      <section class="card clock-card">
+        <div id="thaiDateText" class="thai-date">-</div>
+        <div id="liveClock" class="live-clock">--:--:--</div>
+        <div class="gps-row">
+          <div id="gpsPill" class="gps-pill loading">
+            <span class="gps-dot"></span>
+            <span id="gpsText">กำลังค้นหาพิกัด GPS...</span>
+          </div>
+          <button id="btnRefreshGps" type="button" class="btn-icon-sm">📍 เช็กใหม่</button>
+        </div>
+      </section>
+
+      <!-- Today's Leave Notice -->
+      <div id="todayLeaveBanner" class="leave-today-banner hidden">
+        <span>📝</span>
+        <span id="todayLeaveText">วันนี้คุณมีรายการลางาน</span>
+      </div>
+
+      <!-- 4 Action Buttons -->
+      <section class="card">
+        <h2 class="card-title">
+          <span class="card-title-left">⏱️ ลงเวลาเข้า-ออกงาน</span>
+          <span id="selfieHintText" style="font-size:11.5px;color:#5b7265;font-weight:400;">ถ่ายเซลฟี่สด</span>
+        </h2>
+        <div class="action-grid">
+          <button type="button" class="action-btn primary-slot" data-action="IN_MORNING">
+            <span class="emoji">🌅</span>
+            <span class="label">เข้างานเช้า</span>
+            <span id="sub_IN_MORNING" class="sub">กำหนด 08:00 น.</span>
+          </button>
+          <button type="button" class="action-btn" data-action="OUT_LUNCH">
+            <span class="emoji">🍚</span>
+            <span class="label">พักเที่ยง</span>
+            <span id="sub_OUT_LUNCH" class="sub">กำหนด 12:00 น.</span>
+          </button>
+          <button type="button" class="action-btn primary-slot" data-action="IN_AFTERNOON">
+            <span class="emoji">☀️</span>
+            <span class="label">เข้างานบ่าย</span>
+            <span id="sub_IN_AFTERNOON" class="sub">กำหนด 13:00 น.</span>
+          </button>
+          <button type="button" class="action-btn" data-action="OUT_EVENING">
+            <span class="emoji">🏁</span>
+            <span class="label">เลิกงาน</span>
+            <span id="sub_OUT_EVENING" class="sub">กำหนด 17:00 น.</span>
+          </button>
+        </div>
+        <button id="btnOpenLeave" type="button" class="btn btn-gold" style="margin-top:12px;">
+          📝 แจ้งลางาน (ป่วย / กิจ / พักร้อน)
+        </button>
+      </section>
+
+      <!-- Today History -->
+      <section class="card">
+        <h2 class="card-title">
+          <span class="card-title-left">📋 ประวัติลงเวลาวันนี้</span>
+          <button id="btnRefreshToday" type="button" class="btn-icon-sm">↻ รีเฟรช</button>
+        </h2>
+        <div id="todayTimeline" class="timeline">
+          <div class="empty-state">ยังไม่มีรายการลงเวลาวันนี้</div>
+        </div>
+      </section>
+    </main>
+
+    <!-- TAB 2: Dashboard (Admin Only) -->
+    <main id="tabDashboard" class="main-content hidden">
+      <section class="card">
+        <div class="segmented" style="margin-bottom:12px;">
+          <button id="segDaily" type="button" class="seg-btn active">รายวัน (Real-Time)</button>
+          <button id="segMonthly" type="button" class="seg-btn">สรุปรายเดือน</button>
+        </div>
+        <div id="dailyDateControls" class="date-row">
+          <input id="dashDateInput" type="date" class="form-control" style="padding:9px 11px;" />
+          <button id="btnRefreshDash" type="button" class="btn btn-primary btn-sm" style="white-space:nowrap;">↻ อัปเดต</button>
+        </div>
+        <div id="monthlyDateControls" class="date-row hidden">
+          <input id="dashMonthInput" type="month" class="form-control" style="padding:9px 11px;" />
+          <button id="btnExportCsv" type="button" class="btn btn-gold btn-sm" style="white-space:nowrap;">⬇ CSV</button>
+        </div>
+        <div style="margin-top:10px;">
+          <select id="dashEmpFilter" class="form-control" style="padding:9px 11px;font-size:13.5px;">
+            <option value="ALL">👥 พนักงานทุกคน</option>
+          </select>
+        </div>
+      </section>
+
+      <!-- Daily View -->
+      <div id="dashDailyView" style="display:flex;flex-direction:column;gap:12px;">
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">มาทำงาน</div>
+            <div id="kpiPresent" class="kpi-value">0</div>
+            <div id="kpiTotal" class="kpi-sub">จากทั้งหมด 0 คน</div>
+          </div>
+          <div class="kpi-card late">
+            <div class="kpi-label">มาสาย</div>
+            <div id="kpiLate" class="kpi-value">0</div>
+            <div class="kpi-sub">คน</div>
+          </div>
+          <div class="kpi-card leave">
+            <div class="kpi-label">ลางาน</div>
+            <div id="kpiLeave" class="kpi-value">0</div>
+            <div class="kpi-sub">คน</div>
+          </div>
+          <div class="kpi-card absent">
+            <div class="kpi-label">ขาด / ยังไม่สแกน</div>
+            <div id="kpiAbsent" class="kpi-value">0</div>
+            <div id="kpiDayNote" class="kpi-sub">วันทำงานปกติ</div>
+          </div>
+        </div>
+
+        <section class="card">
+          <h2 class="card-title">👥 รายชื่อพนักงานวันนี้</h2>
+          <div id="rosterList" class="timeline">
+            <div class="empty-state">กำลังโหลดข้อมูล...</div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Monthly View -->
+      <div id="dashMonthlyView" class="hidden" style="display:flex;flex-direction:column;gap:12px;">
+        <section class="card">
+          <h2 class="card-title">📊 ตารางสรุปรายเดือน</h2>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>รหัส</th>
+                  <th>ชื่อ-นามสกุล</th>
+                  <th class="num">วันงาน</th>
+                  <th class="num">มา</th>
+                  <th class="num">สาย</th>
+                  <th class="num">นาที</th>
+                  <th class="num">ลา</th>
+                  <th class="num">ขาด</th>
+                </tr>
+              </thead>
+              <tbody id="monthlyTableBody">
+                <tr><td colspan="8" class="empty-state">กำลังโหลดข้อมูล...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="empMonthLogCard" class="card hidden">
+          <h2 id="empMonthLogTitle" class="card-title">📋 ประวัติลงเวลารายบุคคล</h2>
+          <div id="empMonthLogList" class="timeline"></div>
+        </section>
+      </div>
+    </main>
+
+    <!-- TAB 3: ผู้ดูแล (Admin Only — Password Protected) -->
+    <main id="tabAdmin" class="main-content hidden">
+      <!-- Password Gate Card -->
+      <section id="adminLockCard" class="card center-card">
+        <div class="center-icon">🔒</div>
+        <h2 style="margin:0 0 6px;color:#14532d;font-size:18px;">ยืนยันรหัสผ่านผู้ดูแล (Admin)</h2>
+        <p style="margin:0 0 14px;color:#5b7265;font-size:13px;">
+          กรุณากรอกรหัสผ่านผู้ดูแลก่อนเข้าแก้ไขการตั้งค่าหรืออนุมัติข้อมูล
+        </p>
+        <form id="adminUnlockForm" style="display:flex;flex-direction:column;gap:10px;max-width:300px;margin:0 auto;">
+          <input id="adminUnlockInput" type="password" autocomplete="off" class="form-control" placeholder="กรอกรหัสผ่าน Admin" required style="text-align:center;letter-spacing:1px;" />
+          <button type="submit" class="btn btn-primary">🔓 ปลดล็อกหน้าตั้งค่า</button>
+        </form>
+      </section>
+
+      <!-- Unlocked Admin Content -->
+      <div id="adminUnlockedContent" class="hidden" style="display:flex;flex-direction:column;gap:14px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;background:#ecfdf5;border:1px solid #86efac;border-radius:14px;padding:9px 13px;">
+          <span style="font-size:12.5px;font-weight:600;color:#14532d;">🔓 โหมดผู้ดูแลปลดล็อกแล้ว</span>
+          <button id="btnLockAdmin" type="button" class="btn btn-danger btn-sm" style="padding:5px 11px;font-size:12px;">🔒 ล็อกทันที</button>
+        </div>
+
+      <!-- Pending Employees -->
+      <section class="card">
+        <h2 class="card-title">
+          <span class="card-title-left">🆕 พนักงานรออนุมัติ</span>
+          <span id="pendingEmpCount" class="status-chip chip-pending">0</span>
+        </h2>
+        <div id="pendingEmpList" class="timeline">
+          <div class="empty-state">ไม่มีพนักงานรออนุมัติ</div>
+        </div>
+      </section>
+
+      <!-- Pending Leaves -->
+      <section class="card">
+        <h2 class="card-title">
+          <span class="card-title-left">📝 คำขอลางานรออนุมัติ</span>
+          <span id="pendingLeaveCount" class="status-chip chip-pending">0</span>
+        </h2>
+        <div id="pendingLeaveList" class="timeline">
+          <div class="empty-state">ไม่มีใบลารออนุมัติ</div>
+        </div>
+      </section>
+
+      <!-- 1-Click GPS Setup -->
+      <section class="card">
+        <h2 class="card-title">📍 ตั้งค่าพิกัดหน้าสวน (1 คลิก)</h2>
+        <p id="currentFarmCoordText" style="margin:0 0 10px;font-size:12.5px;color:#5b7265;">
+          พิกัดปัจจุบัน: -
+        </p>
+        <div class="form-group">
+          <label for="quickRadiusInput">รัศมีอนุญาตให้สแกน (เมตร)</label>
+          <input id="quickRadiusInput" type="number" class="form-control" min="20" max="2000" value="150" />
+        </div>
+        <button id="btnSetCurrentGps" type="button" class="btn btn-primary">
+          📌 ใช้พิกัดมือถือปัจจุบันเป็นจุดหน้าสวน
+        </button>
+      </section>
+
+      <!-- QR Code & Tools -->
+      <section class="card">
+        <h2 class="card-title">🛠️ เครื่องมือผู้ดูแล</h2>
+        <div style="display:flex;flex-direction:column;gap:9px;">
+          <button id="btnOpenQrPoster" type="button" class="btn btn-gold">
+            🖨️ สร้างป้าย QR Code ติดหน้าสวน
+          </button>
+          <div class="btn-row">
+            <button id="btnTestDigest" type="button" class="btn btn-outline btn-sm" style="width:100%;">📣 ทดสอบส่ง LINE</button>
+            <button id="btnBackupNow" type="button" class="btn btn-outline btn-sm" style="width:100%;">📦 Backup ทันที</button>
+          </div>
+          <a id="openSheetLink" href="#" target="_blank" rel="noopener" class="btn btn-outline" style="text-decoration:none;">
+            📗 เปิดฐานข้อมูล Google Sheets
+          </a>
+        </div>
+      </section>
+
+      <!-- System Settings Form -->
+      <section class="card">
+        <h2 class="card-title">⚙️ ตั้งค่าระบบ</h2>
+        <form id="settingsForm">
+          <div class="form-group">
+            <label for="setFarmName">ชื่อสวน / สาขา</label>
+            <input id="setFarmName" type="text" class="form-control" />
+          </div>
+          <div class="form-group">
+            <label for="setLogoUrl">ลิงก์โลโก้ (URL PNG/JPG — เว้นว่างใช้โลโก้หลัก)</label>
+            <input id="setLogoUrl" type="url" class="form-control" placeholder="https://..." />
+          </div>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="setMorningTime">เวลาเข้าเช้า</label>
+              <input id="setMorningTime" type="time" class="form-control" />
+            </div>
+            <div class="form-group">
+              <label for="setMorningGrace">อนุโลมเช้า (นาที)</label>
+              <input id="setMorningGrace" type="number" class="form-control" min="0" max="60" />
+            </div>
+          </div>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="setAfternoonTime">เวลาเข้าบ่าย</label>
+              <input id="setAfternoonTime" type="time" class="form-control" />
+            </div>
+            <div class="form-group">
+              <label for="setAfternoonGrace">อนุโลมบ่าย (นาที)</label>
+              <input id="setAfternoonGrace" type="number" class="form-control" min="0" max="60" />
+            </div>
+          </div>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="setLunchTime">เวลาพักเที่ยง</label>
+              <input id="setLunchTime" type="time" class="form-control" />
+            </div>
+            <div class="form-group">
+              <label for="setEveningTime">เวลาเลิกงาน</label>
+              <input id="setEveningTime" type="time" class="form-control" />
+            </div>
+          </div>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="setMaxAccuracy">ความแม่นยำ GPS สูงสุด (ม.)</label>
+              <input id="setMaxAccuracy" type="number" class="form-control" min="30" max="500" />
+            </div>
+            <div class="form-group">
+              <label for="setNotifyMode">โหมดแจ้งเตือน LINE</label>
+              <select id="setNotifyMode" class="form-control">
+                <option value="DIGEST">DIGEST (สรุปวันละ 3 รอบ - ฟรี)</option>
+                <option value="REALTIME">REALTIME (แจ้งทันทีรายคน)</option>
+                <option value="BOTH">BOTH (ทั้งสองแบบ)</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="setWorkDays">วันทำงาน (0=อา.,1=จ.,...,6=ส.)</label>
+            <input id="setWorkDays" type="text" class="form-control" placeholder="1,2,3,4,5,6" />
+          </div>
+          <div class="form-group">
+            <label for="setHolidays">วันหยุดนักขัตฤกษ์ (คั่นด้วยจุลภาค yyyy-MM-dd)</label>
+            <input id="setHolidays" type="text" class="form-control" placeholder="2026-01-01,2026-04-13" />
+          </div>
+          <div class="form-group">
+            <label for="setLiffId">LINE LIFF ID (แนะนำตั้งใน Script Properties)</label>
+            <input id="setLiffId" type="text" class="form-control" placeholder="1234567890-xxxxxxxx" />
+          </div>
+          <div class="form-group">
+            <label for="setLineGroupId">LINE Group ID</label>
+            <input id="setLineGroupId" type="text" class="form-control" placeholder="Cxxxxxxxxxxxxxxxxx" />
+          </div>
+          <div class="form-group">
+            <label for="setNewAdminPin">เปลี่ยนรหัสผ่านผู้ดูแลใหม่ (เว้นว่างหากใช้รหัสเดิม)</label>
+            <input id="setNewAdminPin" type="password" autocomplete="new-password" class="form-control" placeholder="เว้นว่างหากไม่ต้องการเปลี่ยน" />
+          </div>
+          <div class="checkbox-row">
+            <input id="setRequireSelfie" type="checkbox" />
+            <label for="setRequireSelfie" style="margin:0;font-weight:500;">บังคับถ่ายเซลฟี่สดทุกครั้งก่อนลงเวลา</label>
+          </div>
+          <div id="tokenStatusNote" style="font-size:12px;color:#5b7265;margin:4px 0 12px;"></div>
+          <button type="submit" class="btn btn-primary">💾 บันทึกการตั้งค่า</button>
+        </form>
+      </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- Bottom Navigation -->
+  <nav id="bottomNav" class="bottom-nav hidden">
+    <button type="button" class="nav-btn active" data-tab="checkin">
+      <span class="nav-icon">⏱️</span>
+      <span>ลงเวลา</span>
+    </button>
+    <button id="navDashboard" type="button" class="nav-btn hidden" data-tab="dashboard">
+      <span class="nav-icon">📊</span>
+      <span>Dashboard</span>
+    </button>
+    <button id="navAdmin" type="button" class="nav-btn hidden" data-tab="admin">
+      <span class="nav-icon">⚙️</span>
+      <span>ผู้ดูแล</span>
+      <span id="adminNavBadge" class="nav-badge hidden">0</span>
+    </button>
+  </nav>
+
+  <!-- Modal: Attendance Live Selfie Confirmation (WebRTC Live Front Camera ONLY — No Gallery Upload!) -->
+  <div id="selfieModal" class="modal-backdrop hidden">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 id="selfieModalTitle">ยืนยันการลงเวลา</h3>
+        <button id="btnCloseSelfieModal" type="button" class="close-btn">&times;</button>
+      </div>
+      <div id="selfieGpsSummary" class="dev-banner" style="margin-bottom:10px;">
+        📍 พิกัดพร้อมบันทึก
+      </div>
+      <div id="selfieCaptureBox" class="selfie-box">
+        <div class="camera-stage">
+          <div id="cameraLivePill" class="camera-live-pill">
+            <span class="camera-live-dot"></span>
+            <span id="cameraStatusBadge">กล้องหน้าสด LIVE</span>
+          </div>
+          <video id="liveCameraVideo" class="live-camera-video" autoplay playsinline webkit-playsinline muted></video>
+          <img id="selfiePreviewImg" class="selfie-preview hidden" alt="ภาพเซลฟี่สดที่ถ่ายแล้ว" />
+          <div id="cameraErrorBox" class="camera-error-box hidden"></div>
+          <div id="cameraOverlayBar" class="camera-overlay-bar">
+            <div id="cameraOverlayLine1" style="font-weight:600;color:#fde68a;">สวนเกื้อบุญ</div>
+            <div id="cameraOverlayLine2">กำลังเปิดกล้องหน้า...</div>
+          </div>
+        </div>
+        <p id="selfieInstruction" style="margin:0 0 10px;font-size:12.5px;color:#14532d;font-weight:500;">
+          🔒 ระบบถ่ายภาพสดจากกล้องหน้าเท่านั้น (ไม่อนุญาตให้เลือกรูปจากอัลบั้ม)
+        </p>
+        <div class="camera-controls">
+          <button id="btnSnapSelfie" type="button" class="btn btn-gold" style="padding:11px 16px;">
+            📸 กดถ่ายภาพเซลฟี่สด
+          </button>
+          <button id="btnRetakeSelfie" type="button" class="btn btn-outline hidden" style="padding:10px 16px;">
+            🔄 เปิดกล้องถ่ายใหม่
+          </button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="attendanceNote">หมายเหตุ (ถ้ามี)</label>
+        <input id="attendanceNote" type="text" class="form-control" placeholder="เช่น มาช่วยเตรียมของหน้าแปลง" />
+      </div>
+      <button id="btnConfirmAttendance" type="button" class="btn btn-primary">
+        ✅ ยืนยันบันทึกเวลา
+      </button>
+    </div>
+  </div>
+
+  <!-- Modal: Leave Request -->
+  <div id="leaveModal" class="modal-backdrop hidden">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3>📝 แจ้งลางาน</h3>
+        <button id="btnCloseLeaveModal" type="button" class="close-btn">&times;</button>
+      </div>
+      <form id="leaveForm">
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="leaveType">ประเภทการลา</label>
+            <select id="leaveType" class="form-control">
+              <option value="ลาป่วย">🤒 ลาป่วย</option>
+              <option value="ลากิจ">📋 ลากิจ</option>
+              <option value="พักร้อน">🌴 พักร้อน</option>
+              <option value="อื่นๆ">📌 อื่นๆ</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="leaveDuration">ช่วงเวลาที่ลา</label>
+            <select id="leaveDuration" class="form-control">
+              <option value="เต็มวัน">เต็มวัน (1 วัน)</option>
+              <option value="ครึ่งวันเช้า">ครึ่งวันเช้า (0.5 วัน)</option>
+              <option value="ครึ่งวันบ่าย">ครึ่งวันบ่าย (0.5 วัน)</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="leaveStartDate">ตั้งแต่วันที่</label>
+            <input id="leaveStartDate" type="date" class="form-control" required />
+          </div>
+          <div class="form-group">
+            <label for="leaveEndDate">ถึงวันที่</label>
+            <input id="leaveEndDate" type="date" class="form-control" required />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="leaveReason">เหตุผลการลา *</label>
+          <textarea id="leaveReason" rows="3" class="form-control" placeholder="ระบุเหตุผลสั้นๆ" required></textarea>
+        </div>
+        <div class="form-group">
+          <label for="leaveAttachment">แนบรูปเอกสาร / ใบรับรองแพทย์ (ถ้ามี)</label>
+          <input id="leaveAttachment" type="file" accept="image/*" class="form-control" style="padding:8px;" />
+          <div id="leaveFileName" style="font-size:11.5px;color:#5b7265;margin-top:4px;"></div>
+        </div>
+        <button type="submit" class="btn btn-gold">📤 ส่งใบแจ้งลางาน</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Printable QR Code Poster -->
+  <div id="qrModal" class="modal-backdrop hidden">
+    <div class="modal-sheet">
+      <div class="modal-header no-print">
+        <h3>🖨️ ป้าย QR Code หน้าสวน</h3>
+        <button id="btnCloseQrModal" type="button" class="close-btn">&times;</button>
+      </div>
+      <div class="qr-poster">
+        <img class="official-banner-logo" src="" alt="บริษัท กาฬสินธุ์ เกื้อบุญ จำกัด" style="max-width:230px;height:auto;margin:0 auto 10px;display:block;" />
+        <div style="font-size:13px;color:#10a84a;font-weight:600;">สแกนด้วยแอป LINE เพื่อลงเวลาทำงาน</div>
+        <div id="qrFarmTitle" class="qr-poster-title">สวนเกื้อบุญ</div>
+        <div id="qrCompanySub" class="qr-poster-sub">บริษัท กาฬสินธุ์ เกื้อบุญ จำกัด</div>
+        <div class="qr-canvas-box">
+          <div id="qrCodeTarget"></div>
+        </div>
+        <div style="font-size:13.5px;font-weight:600;color:#14532d;">
+          1. เปิดแอป LINE &nbsp;•&nbsp; 2. สแกน QR &nbsp;•&nbsp; 3. ถ่ายรูปหน้าสวน
+        </div>
+        <div id="qrUrlHint" class="qr-url-text"></div>
+      </div>
+      <button id="btnPrintQr" type="button" class="btn btn-primary no-print" style="margin-top:12px;">
+        🖨️ พิมพ์ป้าย QR Code
+      </button>
+    </div>
+  </div>
+
+  <script>
+    window.__INITIAL_MODE__ = "";
+    window.__INITIAL_TOKEN__ = "";
+    window.__SERVER_LINE_PROFILE__ = null;
+    window.__OFFICIAL_BANNER_LOGO__ = "data:image/jpeg;base64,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QUrd0cz4O8FaJ4T+1f2Mk8YudpkEkpfO3OMZ6da8+/aG8P61q0mkXmlafNeJarIJfJ5dMlccde3avZ6ZtPtUzpKUeRaIxxWX0q+GeGj7qfbofIo13xtpR+y/2pr1pt6I7yDH50yWfxh4n2wSya1qoBGEIkcD8OlfXpjDD5gD9RmkWPb90AD2rl+pN6ObsfPvhacvdliJOP8AXmeJfCH4WahZ6xBr/iNVtzbHfbWmQzF+zPjgY7D1r28LwOaFXBzgU6uulSjSjyxPocvy+jgKXsqKsvzILu1iuraW2nAeKVCjqR1BGDXC6R8IPBun3cVz9nurpoWDRpcTl0Ujp8vQ/jXoNFVKEZO7RtWwtGs06kU7bXOc8Z+ENM8V6fBY6pJcCGCYTL5TbTkAjr6c1FD4J0eLxinipGuBqCxCIDf+727dvT1xXUUUckb3sOWGoynzyim9NfTY5K28AeH4tW1jUZI5bh9YRku45WyhUnJwO1ZOlfCXw9prXywXuqG2vLd7drdp8oitjJHGc8dTXodFT7KHYzeBw7s3BafruZXhPQrLw3oUGj6eZTbQbtnmNubkknn8aK1aKtJJWR0whGEVGKskFFFFMoKKKKACiiigAooooAYwJ7d6yPEnhvRvENmLbWNOiukU5UsMMp9mHI/Ctqik1fRkTpxnFxkrpmZoejabolgljpVjFaQKPuxrjPuT1J9zWgigY46U+ihK2g4wjBcsVZBRRRTKCiiigAooooAKKKKACiiigAooooAKKKKAM/XtJsdb0yfTdStxPazYEiZI3YORyPcVzmm/DXwdp1/Be2mjCOeBw8biVztI/GuzoqXCLd2jnqYWjVkpzim11aGqCGPpTqKKo6AooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKAP/Z";
+    document.querySelectorAll('.official-banner-logo').forEach(function (img) {
+      img.src = window.__OFFICIAL_BANNER_LOGO__;
+    });
+  </script>
+  <script>
+(function () {
+  'use strict';
+
+  const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbxh-N-KMnWQOT6IBnaGcKKc75G-tAbB_E6SSOGf5Jo1LDtxkJBJQva_1i4cdglZxb0Y/exec';
+  const PUBLIC_LIFF_HOST = 'https://chawaphon52639-dotcom.github.io/kuaboon-attendance/';
+
+  const ACTION_META = {
+    IN_MORNING: { label: 'เข้างานเช้า', emoji: '🌅' },
+    OUT_LUNCH: { label: 'พักเที่ยง', emoji: '🍚' },
+    IN_AFTERNOON: { label: 'เข้างานบ่าย', emoji: '☀️' },
+    OUT_EVENING: { label: 'เลิกงาน', emoji: '🏁' }
+  };
+
+  const THAI_DAYS = ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์'];
+  const THAI_MONTHS = [
+    'มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน',
+    'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'
+  ];
+
+  const state = {
+    config: null,
+    lineProfile: null,
+    employee: null,
+    authState: null,
+    todayLogs: [],
+    todayLeave: null,
+    serverOffsetMs: 0,
+    clockTimer: null,
+    gps: { lat: null, lng: null, accuracy: null, distance: null, ok: false, error: null },
+    selectedAction: null,
+    selfieBase64: '',
+    cameraStream: null,
+    leaveAttachmentBase64: '',
+    activeTab: 'checkin',
+    dashMode: 'daily',
+    dashCache: null,
+    selectedEmpFilter: 'ALL',
+    unlockedAdminPass: '',
+    qrInstance: null,
+    isDevMode: false
+  };
+
+  /* ---------------- Utility Helpers ---------------- */
+
+  function $(id) { return document.getElementById(id); }
+
+  function showLoading(text) {
+    if (text) $('loadingText').textContent = text;
+    $('loadingOverlay').classList.remove('hidden');
+  }
+
+  function hideLoading() {
+    $('loadingOverlay').classList.add('hidden');
+  }
+
+  function toast(message, isError) {
+    const el = document.createElement('div');
+    el.className = 'toast' + (isError ? ' error' : '');
+    el.textContent = message;
+    $('toastContainer').appendChild(el);
+    setTimeout(function () {
+      el.style.opacity = '0';
+      el.style.transition = 'opacity 0.25s ease';
+      setTimeout(function () { el.remove(); }, 260);
+    }, isError ? 4200 : 3000);
+  }
+
+  function gasRun(fnName) {
+    const args = Array.prototype.slice.call(arguments, 1);
+    if (typeof google !== 'undefined' && google.script && google.script.run) {
+      return new Promise(function (resolve, reject) {
+        const runner = google.script.run
+          .withSuccessHandler(resolve)
+          .withFailureHandler(function (err) {
+            const msg = (err && err.message) ? err.message : String(err || 'เกิดข้อผิดพลาด');
+            reject(new Error(msg.replace(/^Error:\s*/, '')));
+          });
+        runner[fnName].apply(runner, args);
+      });
+    }
+
+    return fetch(GAS_API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ apiAction: fnName, args: args })
+    })
+      .then(function (res) {
+        if (!res.ok) throw new Error('เชื่อมต่อเซิร์ฟเวอร์ไม่สำเร็จ (HTTP ' + res.status + ')');
+        return res.json();
+      })
+      .then(function (payload) {
+        if (!payload || payload.ok === false) {
+          const msg = (payload && payload.error) ? payload.error : 'เกิดข้อผิดพลาดจากเซิร์ฟเวอร์';
+          throw new Error(String(msg).replace(/^Error:\s*/, ''));
+        }
+        return payload.result;
+      });
+  }
+
+  function withTimeout(promise, ms) {
+    return new Promise(function (resolve, reject) {
+      const t = setTimeout(function () { reject(new Error('TIMEOUT')); }, ms);
+      promise.then(
+        function (v) { clearTimeout(t); resolve(v); },
+        function (e) { clearTimeout(t); reject(e); }
+      );
+    });
+  }
+
+  function escapeHtml(str) {
+    return String(str === null || str === undefined ? '' : str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function calcDistanceMeters(lat1, lon1, lat2, lon2) {
+    const R = 6371000;
+    const toRad = function (deg) { return deg * Math.PI / 180; };
+    const dLat = toRad(lat2 - lat1);
+    const dLon = toRad(lon2 - lon1);
+    const a =
+      Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+      Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
+      Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    return Math.round(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
+  }
+
+  function compressImageFile(file, maxWidth, quality) {
+    return new Promise(function (resolve, reject) {
+      const reader = new FileReader();
+      reader.onerror = function () { reject(new Error('ไม่สามารถอ่านไฟล์รูปได้')); };
+      reader.onload = function (ev) {
+        const img = new Image();
+        img.onerror = function () { reject(new Error('ไฟล์รูปไม่ถูกต้อง')); };
+        img.onload = function () {
+          const ratio = img.width > maxWidth ? (maxWidth / img.width) : 1;
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.round(img.width * ratio);
+          canvas.height = Math.round(img.height * ratio);
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          resolve(canvas.toDataURL('image/jpeg', quality || 0.72));
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  /* ---------------- Initialization ---------------- */
+
+  async function initApp() {
+    try {
+      showLoading('กำลังโหลดข้อมูลระบบเกื้อบุญ...');
+      const config = await gasRun('getPublicConfig');
+      state.config = config;
+      state.serverOffsetMs = (config.serverTimestampMs || Date.now()) - Date.now();
+      applyBranding(config);
+
+      showLoading('กำลังโหลดข้อมูล...');
+      const lineProfile = await resolveLineProfile(config);
+      if (!lineProfile) {
+        const isInsideLineApp = /Line\//i.test(navigator.userAgent || '');
+        if (isInsideLineApp && config.lineOAuthUrl) {
+          renderLineConnectScreen(config.lineOAuthUrl);
+        } else {
+          renderExternalBrowserScreen(config);
+        }
+        return;
+      }
+      await bootstrapWithProfile(lineProfile);
+    } catch (err) {
+      console.error(err);
+      hideLoading();
+      toast(err.message || 'เริ่มต้นระบบไม่สำเร็จ', true);
+    } finally {
+      hideLoading();
+    }
+  }
+
+  async function bootstrapWithProfile(lineProfile) {
+    state.lineProfile = lineProfile;
+    showLoading('กำลังตรวจสอบบัญชีพนักงาน...');
+    const initData = await gasRun('getInitialState', lineProfile);
+    state.config = initData.config || state.config;
+    state.authState = initData.authState;
+    state.employee = initData.employee || null;
+    state.todayLogs = initData.todayLogs || [];
+    state.todayLeave = initData.todayLeave || null;
+
+    applyBranding(state.config);
+    renderByAuthState(initData);
+  }
+
+  async function resolveLineProfile(config) {
+    const isTopWindow = (function () {
+      try { return window.self === window.top; } catch (e) { return false; }
+    })();
+
+    // 1. Top-level HTTPS LIFF Host (GitHub Pages): liff.init resolves in ~0.2s with full camera access!
+    if (isTopWindow && typeof liff !== 'undefined' && config && config.liffId) {
+      try {
+        await withTimeout(liff.init({ liffId: String(config.liffId).trim() }), 4500);
+        if (liff.isLoggedIn()) {
+          const p = await liff.getProfile();
+          const prof = {
+            userId: p.userId,
+            displayName: p.displayName || 'พนักงาน',
+            pictureUrl: p.pictureUrl || ''
+          };
+          try { localStorage.setItem('kb_verified_line_profile', JSON.stringify(prof)); } catch (e) {}
+          return prof;
+        }
+      } catch (err) {
+        console.warn('Top-level LIFF init warning:', err);
+      }
+    }
+
+    // 2. Fresh server-verified LINE OAuth profile from ?code=...
+    if (window.__SERVER_LINE_PROFILE__ && window.__SERVER_LINE_PROFILE__.userId) {
+      try {
+        localStorage.setItem('kb_verified_line_profile', JSON.stringify(window.__SERVER_LINE_PROFILE__));
+      } catch (e) {}
+      return window.__SERVER_LINE_PROFILE__;
+    }
+
+    // 3. Previously verified LINE profile cached on mobile device (only inside LINE app)
+    if (/Line\//i.test(navigator.userAgent || '')) {
+      try {
+        const cachedLine = localStorage.getItem('kb_verified_line_profile');
+        if (cachedLine) {
+          const parsedLine = JSON.parse(cachedLine);
+          if (parsedLine && parsedLine.userId) return parsedLine;
+        }
+      } catch (e) {}
+    }
+
+    // 4. Admin PC browser temporary session
+    localStorage.removeItem('kb_admin_web_profile');
+    try {
+      const savedSessionJson = sessionStorage.getItem('kb_admin_web_session');
+      if (savedSessionJson) {
+        const parsed = JSON.parse(savedSessionJson);
+        if (parsed && parsed.userId) return parsed;
+      }
+    } catch (e) {}
+
+    return null;
+  }
+
+  function renderLineConnectScreen(lineOAuthUrl) {
+    hideAllScreens();
+    $('bottomNav').classList.add('hidden');
+    const liffUrl = (state.config && state.config.liffId)
+      ? ('https://liff.line.me/' + String(state.config.liffId).trim())
+      : lineOAuthUrl;
+    $('btnConnectLineOAuth').href = liffUrl;
+    $('screenLineConnect').classList.remove('hidden');
+  }
+
+  function renderExternalBrowserScreen(config) {
+    hideAllScreens();
+    $('bottomNav').classList.add('hidden');
+    $('screenExternalBrowser').classList.remove('hidden');
+    const targetUrl = (config && config.liffId)
+      ? ('https://liff.line.me/' + String(config.liffId).trim())
+      : ((config && config.lineOAuthUrl) || PUBLIC_LIFF_HOST);
+    $('btnOpenInLineApp').href = targetUrl;
+    const qrBox = $('externalQrTarget');
+    qrBox.innerHTML = '';
+    if (typeof QRCode !== 'undefined' && targetUrl) {
+      new QRCode(qrBox, {
+        text: targetUrl,
+        width: 200,
+        height: 200,
+        colorDark: '#14532d',
+        colorLight: '#ffffff',
+        correctLevel: QRCode.CorrectLevel.H
+      });
+    }
+  }
+
+  function applyBranding(cfg) {
+    if (!cfg) return;
+    $('headerFarmName').textContent = cfg.farmName || 'สวนเกื้อบุญ';
+    $('headerCompanyName').textContent = cfg.companyName || 'บริษัท กาฬสินธุ์ เกื้อบุญ จำกัด';
+    if (cfg.logoUrl && /^https?:\/\//i.test(cfg.logoUrl)) {
+      $('brandLogoWrap').innerHTML = '<img src="' + escapeHtml(cfg.logoUrl) + '" alt="โลโก้เกื้อบุญ" />';
+    }
+    if (cfg.schedule) {
+      $('sub_IN_MORNING').textContent = 'กำหนด ' + cfg.schedule.morningTime + ' น.';
+      $('sub_OUT_LUNCH').textContent = 'กำหนด ' + cfg.schedule.lunchOutTime + ' น.';
+      $('sub_IN_AFTERNOON').textContent = 'กำหนด ' + cfg.schedule.afternoonTime + ' น.';
+      $('sub_OUT_EVENING').textContent = 'กำหนด ' + cfg.schedule.eveningTime + ' น.';
+    }
+    $('selfieHintText').textContent = cfg.requireSelfie ? 'บังคับเซลฟี่สด' : 'เซลฟี่ (ไม่บังคับ)';
+  }
+
+  function hideAllScreens() {
+    ['screenLineConnect', 'screenExternalBrowser', 'screenRegister', 'screenPending', 'screenInactive', 'tabCheckin', 'tabDashboard', 'tabAdmin'].forEach(function (id) {
+      $(id).classList.add('hidden');
+    });
+  }
+
+  function renderByAuthState(initData) {
+    hideAllScreens();
+
+    if (state.authState === 'unregistered') {
+      $('bottomNav').classList.add('hidden');
+      $('screenRegister').classList.remove('hidden');
+      $('regLineName').value = state.lineProfile.displayName || '';
+      if (initData.isFirstUser) {
+        $('firstAdminHint').classList.remove('hidden');
+      } else {
+        $('firstAdminHint').classList.add('hidden');
+      }
+      return;
+    }
+
+    if (state.authState === 'pending') {
+      $('bottomNav').classList.add('hidden');
+      $('screenPending').classList.remove('hidden');
+      if (state.employee) {
+        $('pendingText').textContent =
+          'คุณ ' + state.employee.FullName + ' (' + state.employee.EmployeeID + ') ส่งคำขอแล้ว กรุณารอผู้ดูแลกดอนุมัติ';
+      }
+      return;
+    }
+
+    if (state.authState === 'inactive') {
+      $('bottomNav').classList.add('hidden');
+      $('screenInactive').classList.remove('hidden');
+      return;
+    }
+
+    // Active employee
+    const isAdmin = String(state.employee.Role).toLowerCase() === 'admin';
+    $('roleBadge').textContent = isAdmin ? 'ผู้ดูแล (Admin)' : 'พนักงาน';
+    $('bottomNav').classList.remove('hidden');
+    $('navDashboard').classList.toggle('hidden', !isAdmin);
+    $('navAdmin').classList.toggle('hidden', !isAdmin);
+
+    if (initData.pendingCounts && isAdmin) {
+      updateAdminBadge(initData.pendingCounts.employees + initData.pendingCounts.leaves);
+    }
+
+    renderEmployeeProfile();
+    renderTodayAttendance();
+    startClock();
+    refreshGps();
+
+    $('dashDateInput').value = state.config.today;
+    $('dashMonthInput').value = state.config.monthKey;
+    $('leaveStartDate').value = state.config.today;
+    $('leaveEndDate').value = state.config.today;
+
+    switchTab('checkin');
+  }
+
+  function updateAdminBadge(count) {
+    const badge = $('adminNavBadge');
+    if (count > 0) {
+      badge.textContent = count > 99 ? '99+' : String(count);
+      badge.classList.remove('hidden');
+    } else {
+      badge.classList.add('hidden');
+    }
+  }
+
+  /* ---------------- Clock & GPS ---------------- */
+
+  function startClock() {
+    if (state.clockTimer) clearInterval(state.clockTimer);
+    function tick() {
+      const now = new Date(Date.now() + state.serverOffsetMs);
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      const ss = String(now.getSeconds()).padStart(2, '0');
+      $('liveClock').textContent = hh + ':' + mm + ':' + ss;
+      $('thaiDateText').textContent =
+        'วัน' + THAI_DAYS[now.getDay()] + 'ที่ ' + now.getDate() + ' ' +
+        THAI_MONTHS[now.getMonth()] + ' ' + (now.getFullYear() + 543);
+    }
+    tick();
+    state.clockTimer = setInterval(tick, 1000);
+  }
+
+  function refreshGps() {
+    const pill = $('gpsPill');
+    const txt = $('gpsText');
+    pill.className = 'gps-pill loading';
+    txt.textContent = 'กำลังค้นหาพิกัด GPS...';
+
+    if (!navigator.geolocation) {
+      state.gps = { lat: null, lng: null, accuracy: null, distance: null, ok: false, error: 'อุปกรณ์ไม่รองรับ GPS' };
+      pill.className = 'gps-pill bad';
+      txt.textContent = 'อุปกรณ์ไม่รองรับ GPS';
+      return;
+    }
+
+    navigator.geolocation.getCurrentPosition(
+      function (pos) {
+        const lat = pos.coords.latitude;
+        const lng = pos.coords.longitude;
+        const accuracy = Math.round(pos.coords.accuracy || 0);
+        const cfg = state.config || {};
+        const distance = calcDistanceMeters(lat, lng, Number(cfg.farmLat), Number(cfg.farmLng));
+        const maxAcc = Number(cfg.maxGpsAccuracyMeters || 150);
+        const radius = Number(cfg.allowedRadiusMeters || 150);
+
+        const accOk = accuracy > 0 && accuracy <= maxAcc;
+        const distOk = distance <= radius;
+        state.gps = { lat: lat, lng: lng, accuracy: accuracy, distance: distance, ok: accOk && distOk, error: null };
+
+        if (!accOk) {
+          pill.className = 'gps-pill warn';
+          txt.textContent = 'สัญญาณ GPS ไม่แม่นยำ (±' + accuracy + ' ม.)';
+        } else if (distOk) {
+          pill.className = 'gps-pill ok';
+          txt.textContent = 'อยู่ในพื้นที่สวน ✓ (' + distance + ' ม.)';
+        } else {
+          pill.className = 'gps-pill bad';
+          txt.textContent = 'อยู่นอกพื้นที่ ✗ (' + distance + ' ม. / สูงสุด ' + radius + ' ม.)';
+        }
+      },
+      function (err) {
+        let msg = 'ดึงพิกัด GPS ไม่ได้';
+        if (err && err.code === 1) msg = 'กรุณาอนุญาตการเข้าถึงตำแหน่ง (GPS)';
+        else if (err && err.code === 3) msg = 'ค้นหา GPS หมดเวลา กรุณาลองใหม่';
+        state.gps = { lat: null, lng: null, accuracy: null, distance: null, ok: false, error: msg };
+        pill.className = 'gps-pill bad';
+        txt.textContent = msg;
+      },
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
+    );
+  }
+
+  /* ---------------- Tab 1: Check-in Render ---------------- */
+
+  function renderEmployeeProfile() {
+    const emp = state.employee;
+    if (!emp) return;
+    $('empFullName').textContent = emp.FullName + (emp.Nickname ? ' (' + emp.Nickname + ')' : '');
+    $('empMeta').textContent = 'แผนก: ' + (emp.Department || 'ทั่วไป');
+    $('empIdPill').textContent = emp.EmployeeID || '-';
+
+    if (state.lineProfile && state.lineProfile.pictureUrl) {
+      $('empAvatarWrap').innerHTML =
+        '<img src="' + escapeHtml(state.lineProfile.pictureUrl) + '" alt="โปรไฟล์" style="width:100%;height:100%;border-radius:50%;object-fit:cover;" />';
+    } else {
+      $('empAvatarWrap').textContent = (emp.FullName || 'ก').trim().charAt(0);
+    }
+  }
+
+  function renderTodayAttendance() {
+    const byAction = {};
+    (state.todayLogs || []).forEach(function (l) {
+      byAction[l.ActionType] = l;
+    });
+
+    document.querySelectorAll('.action-btn[data-action]').forEach(function (btn) {
+      const action = btn.getAttribute('data-action');
+      const existingBadge = btn.querySelector('.done-badge');
+      if (existingBadge) existingBadge.remove();
+
+      const log = byAction[action];
+      if (log) {
+        btn.classList.add('done');
+        const badge = document.createElement('span');
+        badge.className = 'done-badge' + (log.Status === 'สาย' ? ' late' : '');
+        badge.textContent = log.Status === 'สาย' ? ('สาย ' + log.LateMinutes + 'น.') : '✓ บันทึกแล้ว';
+        btn.appendChild(badge);
+        btn.querySelector('.sub').textContent = 'เวลา ' + String(log.Time).slice(0, 5) + ' น.';
+      } else {
+        btn.classList.remove('done');
+      }
+    });
+
+    // Leave banner
+    if (state.todayLeave) {
+      $('todayLeaveBanner').classList.remove('hidden');
+      $('todayLeaveText').textContent =
+        'วันนี้มีรายการ' + state.todayLeave.LeaveType + ' (' + state.todayLeave.ApproveStatus + ')';
+    } else {
+      $('todayLeaveBanner').classList.add('hidden');
+    }
+
+    // Timeline
+    const container = $('todayTimeline');
+    if (!state.todayLogs || state.todayLogs.length === 0) {
+      container.innerHTML = '<div class="empty-state">ยังไม่มีรายการลงเวลาวันนี้</div>';
+      return;
+    }
+
+    container.innerHTML = state.todayLogs.map(function (l) {
+      const meta = ACTION_META[l.ActionType] || { label: l.ActionLabel || l.ActionType, emoji: '🕒' };
+      const chipCls = l.Status === 'สาย' ? 'chip-late' : 'chip-present';
+      const chipLabel = l.Status === 'สาย' ? ('สาย ' + l.LateMinutes + ' นาที') : (l.Status || 'ปกติ');
+      const photoHtml = l.PhotoUrl
+        ? ' • <a href="' + escapeHtml(l.PhotoUrl) + '" target="_blank" rel="noopener" style="color:#166534;font-weight:600;">ดูรูป</a>'
+        : '';
+      return (
+        '<div class="timeline-item">' +
+          '<div class="timeline-left">' +
+            '<div class="timeline-title">' + meta.emoji + ' ' + escapeHtml(meta.label) + '</div>' +
+            '<div class="timeline-meta">' + escapeHtml(l.Time) + ' น. • ห่าง ' + (l.DistanceMeters || 0) + ' ม.' + photoHtml + '</div>' +
+          '</div>' +
+          '<span class="status-chip ' + chipCls + '">' + escapeHtml(chipLabel) + '</span>' +
+        '</div>'
+      );
+    }).join('');
+  }
+
+  /* ---------------- Tab Switching ---------------- */
+
+  function switchTab(tabName) {
+    state.activeTab = tabName;
+    hideAllScreens();
+    document.querySelectorAll('.nav-btn').forEach(function (b) {
+      b.classList.toggle('active', b.getAttribute('data-tab') === tabName);
+    });
+
+    if (tabName === 'checkin') {
+      $('tabCheckin').classList.remove('hidden');
+    } else if (tabName === 'dashboard') {
+      $('tabDashboard').classList.remove('hidden');
+      loadDashboard();
+    } else if (tabName === 'admin') {
+      $('tabAdmin').classList.remove('hidden');
+      renderAdminLockState();
+      if (state.unlockedAdminPass) {
+        loadAdminView();
+      }
+    }
+  }
+
+  function renderAdminLockState() {
+    const unlocked = Boolean(state.unlockedAdminPass);
+    $('adminLockCard').classList.toggle('hidden', unlocked);
+    $('adminUnlockedContent').classList.toggle('hidden', !unlocked);
+    if (!unlocked) {
+      $('adminUnlockInput').value = '';
+      setTimeout(function () { $('adminUnlockInput').focus(); }, 60);
+    }
+  }
+
+  function lockAdminTab() {
+    state.unlockedAdminPass = '';
+    renderAdminLockState();
+  }
+
+  /* ---------------- Live WebRTC Front Camera & Submit Attendance ---------------- */
+
+  function stopLiveCamera() {
+    if (state.cameraStream) {
+      try {
+        state.cameraStream.getTracks().forEach(function (track) { track.stop(); });
+      } catch (e) {}
+      state.cameraStream = null;
+    }
+    const video = $('liveCameraVideo');
+    if (video) {
+      try { video.srcObject = null; } catch (e) {}
+    }
+  }
+
+  function closeSelfieModal() {
+    stopLiveCamera();
+    $('selfieModal').classList.add('hidden');
+  }
+
+  function updateCameraOverlayText() {
+    const emp = state.employee || {};
+    const now = new Date(Date.now() + state.serverOffsetMs);
+    const dd = String(now.getDate()).padStart(2, '0');
+    const mo = String(now.getMonth() + 1).padStart(2, '0');
+    const yr = now.getFullYear() + 543;
+    const hh = String(now.getHours()).padStart(2, '0');
+    const mm = String(now.getMinutes()).padStart(2, '0');
+    const ss = String(now.getSeconds()).padStart(2, '0');
+    $('cameraOverlayLine1').textContent =
+      (state.config && state.config.farmName ? state.config.farmName : 'สวนเกื้อบุญ') +
+      ' • ' + (emp.EmployeeID || '') + ' ' + (emp.FullName || '');
+    $('cameraOverlayLine2').textContent =
+      dd + '/' + mo + '/' + yr + ' ' + hh + ':' + mm + ':' + ss +
+      ' • GPS ห่าง ' + (state.gps.distance !== null ? state.gps.distance : '?') + ' ม.';
+  }
+
+  async function startLiveFrontCamera() {
+    stopLiveCamera();
+    state.selfieBase64 = '';
+
+    const video = $('liveCameraVideo');
+    const preview = $('selfiePreviewImg');
+    const errBox = $('cameraErrorBox');
+
+    preview.classList.add('hidden');
+    preview.src = '';
+    errBox.classList.add('hidden');
+    video.classList.remove('hidden');
+    $('btnSnapSelfie').classList.remove('hidden');
+    $('btnSnapSelfie').disabled = true;
+    $('btnRetakeSelfie').classList.add('hidden');
+    $('cameraStatusBadge').textContent = 'กำลังเปิดกล้องหน้า...';
+    updateCameraOverlayText();
+
+    // Detect if user opened old Google Apps Script iframe directly (which blocks camera Permissions-Policy)
+    const isTopWindow = (function () {
+      try { return window.self === window.top; } catch (e) { return false; }
+    })();
+
+    if (!isTopWindow) {
+      video.classList.add('hidden');
+      errBox.classList.remove('hidden');
+      const liffUrl = (state.config && state.config.liffId)
+        ? ('https://liff.line.me/' + state.config.liffId)
+        : PUBLIC_LIFF_HOST;
+      errBox.innerHTML =
+        '⚠️ หน้าต่าง Google Apps Script บล็อกสิทธิ์กล้องสด<br><br>' +
+        '<a href="' + escapeHtml(liffUrl) + '" target="_top" class="btn btn-gold btn-sm" style="text-decoration:none;display:inline-flex;">📸 แตะเพื่อเปิดหน้ากล้องสดเต็มจอ</a>';
+      return;
+    }
+
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      video.classList.add('hidden');
+      errBox.classList.remove('hidden');
+      errBox.innerHTML = 'อุปกรณ์หรือเบราว์เซอร์นี้ไม่รองรับกล้องสด กรุณาเปิดผ่านแอป LINE';
+      return;
+    }
+
+    try {
+      let stream = null;
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: 'user' },
+          audio: false
+        });
+      } catch (firstErr) {
+        // Fallback for Android WebView wrappers that reject facingMode constraint
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: true,
+          audio: false
+        });
+      }
+
+      state.cameraStream = stream;
+      video.srcObject = stream;
+      await video.play();
+      $('cameraStatusBadge').textContent = 'กล้องหน้าสด LIVE';
+      $('btnSnapSelfie').disabled = false;
+      updateCameraOverlayText();
+    } catch (err) {
+      console.error('getUserMedia error:', err);
+      video.classList.add('hidden');
+      errBox.classList.remove('hidden');
+      errBox.innerHTML =
+        '❌ ไม่สามารถเปิดกล้องหน้าได้ (' + escapeHtml(err.name || 'ถูกปฏิเสธสิทธิ์') + ')<br>' +
+        '<span style="font-size:11.5px;color:#fde68a;">กรุณากด "อนุญาต (Allow)" ให้แอป LINE ใช้กล้องถ่ายรูป แล้วกดลองใหม่</span><br><br>' +
+        '<button id="btnRetryCamera" type="button" class="btn btn-gold btn-sm">🔄 ลองเปิดกล้องหน้าอีกครั้ง</button>';
+      const retryBtn = document.getElementById('btnRetryCamera');
+      if (retryBtn) retryBtn.addEventListener('click', startLiveFrontCamera);
+    }
+  }
+
+  function snapLiveSelfieFrame() {
+    const video = $('liveCameraVideo');
+    if (!state.cameraStream || !video.videoWidth || !video.videoHeight) {
+      toast('กล้องยังพร้อมไม่สมบูรณ์ กรุณารอสักครู่แล้วกดใหม่', true);
+      return;
+    }
+
+    const targetW = 640;
+    const scale = targetW / video.videoWidth;
+    const targetH = Math.round(video.videoHeight * scale);
+
+    const canvas = document.createElement('canvas');
+    canvas.width = targetW;
+    canvas.height = targetH;
+    const ctx = canvas.getContext('2d');
+
+    // Mirror horizontally to match front-camera preview
+    ctx.save();
+    ctx.translate(targetW, 0);
+    ctx.scale(-1, 1);
+    ctx.drawImage(video, 0, 0, targetW, targetH);
+    ctx.restore();
+
+    // Burn tamper-proof live watermark onto bottom of photo
+    updateCameraOverlayText();
+    const line1 = $('cameraOverlayLine1').textContent;
+    const line2 = $('cameraOverlayLine2').textContent + ' [LIVE]';
+    const barH = 54;
+    ctx.fillStyle = 'rgba(10, 30, 18, 0.72)';
+    ctx.fillRect(0, targetH - barH, targetW, barH);
+    ctx.fillStyle = '#fde68a';
+    ctx.font = 'bold 15px sans-serif';
+    ctx.fillText(line1, 12, targetH - 30);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '13px sans-serif';
+    ctx.fillText(line2, 12, targetH - 11);
+
+    const dataUrl = canvas.toDataURL('image/jpeg', 0.78);
+    state.selfieBase64 = dataUrl;
+
+    // Stop camera hardware right after capture
+    stopLiveCamera();
+
+    video.classList.add('hidden');
+    const preview = $('selfiePreviewImg');
+    preview.src = dataUrl;
+    preview.classList.remove('hidden');
+    $('cameraStatusBadge').textContent = '✓ ถ่ายภาพสดแล้ว';
+    $('btnSnapSelfie').classList.add('hidden');
+    $('btnRetakeSelfie').classList.remove('hidden');
+  }
+
+  function openAttendanceModal(actionType) {
+    const already = (state.todayLogs || []).some(function (l) { return l.ActionType === actionType; });
+    if (already) {
+      toast('คุณได้ลงเวลาช่วงนี้ไปแล้ววันนี้', false);
+      return;
+    }
+
+    if (state.gps.lat === null || state.gps.lng === null) {
+      toast('ยังดึงพิกัด GPS ไม่สำเร็จ กรุณากด "เช็กใหม่" และเปิด GPS', true);
+      refreshGps();
+      return;
+    }
+
+    const meta = ACTION_META[actionType];
+    state.selectedAction = actionType;
+    state.selfieBase64 = '';
+
+    $('selfieModalTitle').textContent = meta.emoji + ' ยืนยัน' + meta.label;
+    $('attendanceNote').value = '';
+
+    const gpsMsg = state.gps.ok
+      ? ('✅ อยู่ในพื้นที่สวน (ห่าง ' + state.gps.distance + ' ม., ความแม่นยำ ±' + state.gps.accuracy + ' ม.)')
+      : ('⚠️ ระบบจะตรวจสอบพิกัดจริงอีกครั้งที่ Server (ห่าง ~' + state.gps.distance + ' ม., ±' + state.gps.accuracy + ' ม.)');
+    $('selfieGpsSummary').textContent = gpsMsg;
+
+    $('selfieCaptureBox').classList.remove('hidden');
+    $('selfieInstruction').textContent = state.config.requireSelfie
+      ? '🔒 ระบบบังคับถ่ายภาพสดจากกล้องหน้าเท่านั้น (ห้ามใช้รูปจากอัลบั้ม)'
+      : '📸 ถ่ายภาพสดจากกล้องหน้า (ไม่บังคับ)';
+
+    $('selfieModal').classList.remove('hidden');
+    startLiveFrontCamera();
+  }
+
+  async function handleConfirmAttendance() {
+    if (!state.selectedAction) return;
+    if (state.config.requireSelfie && !state.selfieBase64) {
+      toast('กรุณากดปุ่ม "📸 กดถ่ายภาพเซลฟี่สด" ก่อนยืนยัน', true);
+      return;
+    }
+    try {
+      showLoading('กำลังตรวจสอบพิกัดและบันทึกเวลา...');
+      const res = await gasRun('submitAttendance', {
+        lineUserId: state.lineProfile.userId,
+        actionType: state.selectedAction,
+        lat: state.gps.lat,
+        lng: state.gps.lng,
+        accuracy: state.gps.accuracy,
+        photoBase64: state.selfieBase64,
+        note: $('attendanceNote').value.trim(),
+        deviceInfo: navigator.userAgent.slice(0, 120)
+      });
+
+      state.todayLogs = res.todayLogs || state.todayLogs;
+      renderTodayAttendance();
+      closeSelfieModal();
+      toast(res.message || 'บันทึกเวลาเรียบร้อย', false);
+    } catch (err) {
+      toast(err.message || 'ไม่สามารถบันทึกเวลาได้', true);
+    } finally {
+      hideLoading();
+    }
+  }
+
+  /* ---------------- Tab 2: Dashboard ---------------- */
+
+  async function loadDashboard() {
+    try {
+      showLoading('กำลังโหลด Dashboard...');
+      const dateVal = $('dashDateInput').value || state.config.today;
+      const monthVal = $('dashMonthInput').value || state.config.monthKey;
+      const data = await gasRun('getDashboardData', state.lineProfile.userId, dateVal, monthVal);
+      state.dashCache = data;
+      populateEmpFilterDropdown(data.allEmployees || []);
+      renderDashboardFromCache();
+      updateAdminBadge((data.pendingEmployees || []).length + (data.pendingLeaves || []).length);
+    } catch (err) {
+      toast(err.message || 'โหลด Dashboard ไม่สำเร็จ', true);
+    } finally {
+      hideLoading();
+    }
+  }
+
+  function populateEmpFilterDropdown(employees) {
+    const sel = $('dashEmpFilter');
+    const prev = state.selectedEmpFilter || 'ALL';
+    const activeList = employees.filter(function (e) {
+      return String(e.Status).toLowerCase() === 'active';
+    });
+    let html = '<option value="ALL">👥 พนักงานทุกคน (' + activeList.length + ' คน)</option>';
+    activeList.forEach(function (e) {
+      html += '<option value="' + escapeHtml(e.EmployeeID) + '">' +
+        escapeHtml(e.EmployeeID) + ' - ' + escapeHtml(e.FullName) +
+        (e.Nickname ? ' (' + escapeHtml(e.Nickname) + ')' : '') +
+        '</option>';
+    });
+    sel.innerHTML = html;
+    const stillExists = prev === 'ALL' || activeList.some(function (e) { return e.EmployeeID === prev; });
+    state.selectedEmpFilter = stillExists ? prev : 'ALL';
+    sel.value = state.selectedEmpFilter;
+  }
+
+  function renderDashboardFromCache() {
+    const data = state.dashCache;
+    if (!data) return;
+    const filterId = state.selectedEmpFilter || 'ALL';
+
+    $('kpiPresent').textContent = data.kpis.present;
+    $('kpiTotal').textContent = 'จากทั้งหมด ' + data.kpis.totalActive + ' คน';
+    $('kpiLate').textContent = data.kpis.late;
+    $('kpiLeave').textContent = data.kpis.onLeave;
+    $('kpiAbsent').textContent = data.kpis.absentOrPending;
+    $('kpiDayNote').textContent = data.isWorkingDay ? 'วันทำงานปกติ' : 'วันหยุด';
+
+    const roster = filterId === 'ALL'
+      ? (data.roster || [])
+      : (data.roster || []).filter(function (r) { return r.EmployeeID === filterId; });
+    renderRoster(roster);
+
+    const monthlyRows = filterId === 'ALL'
+      ? (data.monthlySummary || [])
+      : (data.monthlySummary || []).filter(function (r) { return r.EmployeeID === filterId; });
+    renderMonthlyTable(monthlyRows);
+
+    renderEmployeeMonthlyLogs(filterId, data.monthlyLogs || []);
+  }
+
+  function renderEmployeeMonthlyLogs(filterId, logs) {
+    const card = $('empMonthLogCard');
+    const listEl = $('empMonthLogList');
+    if (!filterId || filterId === 'ALL') {
+      card.classList.add('hidden');
+      return;
+    }
+    card.classList.remove('hidden');
+    const empLogs = logs.filter(function (l) { return String(l.EmployeeID) === String(filterId); });
+    $('empMonthLogTitle').textContent = '📋 ประวัติลงเวลารายบุคคล (' + filterId + ')';
+    if (!empLogs.length) {
+      listEl.innerHTML = '<div class="empty-state">ไม่มีประวัติการลงเวลาในเดือนนี้</div>';
+      return;
+    }
+    listEl.innerHTML = empLogs.map(function (l) {
+      const meta = ACTION_META[l.ActionType] || { label: l.ActionLabel || l.ActionType, emoji: '❌' };
+      let chipCls = 'chip-present';
+      if (l.Status === 'สาย') chipCls = 'chip-late';
+      else if (l.ActionType === 'ABSENT' || l.Status === 'ขาด') chipCls = 'chip-absent';
+      const chipText = l.Status === 'สาย' ? ('สาย ' + l.LateMinutes + ' นาที') : (l.Status || 'ปกติ');
+      const photoHtml = l.PhotoUrl
+        ? ' • <a href="' + escapeHtml(l.PhotoUrl) + '" target="_blank" rel="noopener" style="color:#166534;font-weight:600;">ดูรูป</a>'
+        : '';
+      return (
+        '<div class="timeline-item">' +
+          '<div class="timeline-left">' +
+            '<div class="timeline-title">' + escapeHtml(l.Date) + ' — ' + meta.emoji + ' ' + escapeHtml(meta.label) + '</div>' +
+            '<div class="timeline-meta">เวลา ' + escapeHtml(l.Time) + ' น.' + (l.DistanceMeters !== '' ? ' • ห่าง ' + l.DistanceMeters + ' ม.' : '') + photoHtml + '</div>' +
+          '</div>' +
+          '<span class="status-chip ' + chipCls + '">' + escapeHtml(chipText) + '</span>' +
+        '</div>'
+      );
+    }).join('');
+  }
+
+  function renderRoster(roster) {
+    const el = $('rosterList');
+    if (!roster.length) {
+      el.innerHTML = '<div class="empty-state">ยังไม่มีพนักงานที่อนุมัติในระบบ</div>';
+      return;
+    }
+
+    el.innerHTML = roster.map(function (r) {
+      let chipCls = 'chip-pending';
+      if (r.summaryStatus === 'present') chipCls = 'chip-present';
+      else if (r.summaryStatus === 'late') chipCls = 'chip-late';
+      else if (r.summaryStatus === 'leave') chipCls = 'chip-leave';
+      else if (r.summaryStatus === 'absent') chipCls = 'chip-absent';
+
+      const t = function (slot) { return slot ? String(slot.time).slice(0, 5) : '-'; };
+      const photoLink = (r.inMorning && r.inMorning.photoUrl)
+        ? ' • <a href="' + escapeHtml(r.inMorning.photoUrl) + '" target="_blank" rel="noopener" style="color:#166534;">รูปเช้า</a>'
+        : '';
+
+      return (
+        '<div class="roster-item">' +
+          '<div class="roster-top">' +
+            '<div>' +
+              '<div class="roster-name">' + escapeHtml(r.FullName) + (r.Nickname ? ' (' + escapeHtml(r.Nickname) + ')' : '') + '</div>' +
+              '<div class="roster-dept">' + escapeHtml(r.EmployeeID) + ' • ' + escapeHtml(r.Department || 'ทั่วไป') + photoLink + '</div>' +
+            '</div>' +
+            '<span class="status-chip ' + chipCls + '">' + escapeHtml(r.summaryLabel) + '</span>' +
+          '</div>' +
+          '<div class="roster-times">' +
+            '<div class="time-box"><span>เช้า</span><strong>' + t(r.inMorning) + '</strong></div>' +
+            '<div class="time-box"><span>เที่ยง</span><strong>' + t(r.outLunch) + '</strong></div>' +
+            '<div class="time-box"><span>บ่าย</span><strong>' + t(r.inAfternoon) + '</strong></div>' +
+            '<div class="time-box"><span>เลิกงาน</span><strong>' + t(r.outEvening) + '</strong></div>' +
+          '</div>' +
+        '</div>'
+      );
+    }).join('');
+  }
+
+  function renderMonthlyTable(rows) {
+    const tbody = $('monthlyTableBody');
+    if (!rows.length) {
+      tbody.innerHTML = '<tr><td colspan="8" class="empty-state">ยังไม่มีข้อมูลสรุปประจำเดือนนี้</td></tr>';
+      return;
+    }
+    tbody.innerHTML = rows.map(function (r) {
+      return (
+        '<tr>' +
+          '<td>' + escapeHtml(r.EmployeeID) + '</td>' +
+          '<td>' + escapeHtml(r.FullName) + '</td>' +
+          '<td class="num">' + r.WorkingDays + '</td>' +
+          '<td class="num" style="color:#166534;font-weight:600;">' + r.PresentDays + '</td>' +
+          '<td class="num" style="color:#b45309;font-weight:600;">' + r.LateCount + '</td>' +
+          '<td class="num">' + r.TotalLateMinutes + '</td>' +
+          '<td class="num" style="color:#1d4ed8;">' + r.LeaveDays + '</td>' +
+          '<td class="num" style="color:#b91c1c;font-weight:600;">' + r.AbsentDays + '</td>' +
+        '</tr>'
+      );
+    }).join('');
+  }
+
+  async function handleExportCsv() {
+    try {
+      showLoading('กำลังสร้างไฟล์ CSV...');
+      const monthVal = $('dashMonthInput').value || state.config.monthKey;
+      const res = await gasRun('exportMonthlyCsv', state.lineProfile.userId, monthVal);
+      const blob = new Blob([res.content], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = res.filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      toast('ดาวน์โหลด ' + res.filename + ' เรียบร้อย');
+    } catch (err) {
+      toast(err.message || 'ส่งออกไฟล์ไม่สำเร็จ', true);
+    } finally {
+      hideLoading();
+    }
+  }
+
+  /* ---------------- Tab 3: Admin ---------------- */
+
+  async function loadAdminView() {
+    if (!state.unlockedAdminPass) {
+      renderAdminLockState();
+      return;
+    }
+    try {
+      showLoading('กำลังโหลดหน้าผู้ดูแล...');
+      const results = await Promise.all([
+        gasRun('getDashboardData', state.lineProfile.userId, state.config.today, state.config.monthKey),
+        gasRun('getAdminSettings', state.lineProfile.userId, state.unlockedAdminPass)
+      ]);
+      const dash = results[0];
+      const adminCfg = results[1];
+
+      renderPendingEmployees(dash.pendingEmployees || []);
+      renderPendingLeaves(dash.pendingLeaves || []);
+      updateAdminBadge((dash.pendingEmployees || []).length + (dash.pendingLeaves || []).length);
+
+      const s = adminCfg.settings;
+      $('currentFarmCoordText').textContent =
+        'พิกัดหน้าสวนปัจจุบัน: ' + s.FarmLat + ', ' + s.FarmLng + ' (รัศมี ' + s.AllowedRadiusMeters + ' ม.)';
+      $('quickRadiusInput').value = s.AllowedRadiusMeters || 150;
+      $('openSheetLink').href = adminCfg.spreadsheetUrl || '#';
+
+      $('setFarmName').value = s.FarmName || '';
+      $('setLogoUrl').value = s.LogoUrl || '';
+      $('setMorningTime').value = s.MorningTime || '08:00';
+      $('setMorningGrace').value = s.MorningGraceMin || '5';
+      $('setLunchTime').value = s.LunchOutTime || '12:00';
+      $('setAfternoonTime').value = s.AfternoonTime || '13:00';
+      $('setAfternoonGrace').value = s.AfternoonGraceMin || '5';
+      $('setEveningTime').value = s.EveningTime || '17:00';
+      $('setMaxAccuracy').value = s.MaxGpsAccuracyMeters || '150';
+      $('setNotifyMode').value = s.LineNotifyMode || 'DIGEST';
+      $('setWorkDays').value = s.WorkDays || '1,2,3,4,5,6';
+      $('setHolidays').value = s.Holidays || '';
+      $('setLiffId').value = s.LiffId || '';
+      $('setLineGroupId').value = s.LineGroupId || '';
+      $('setNewAdminPin').value = '';
+      $('setRequireSelfie').checked = Boolean(s.RequireSelfie);
+
+      $('tokenStatusNote').textContent = adminCfg.hasLineToken
+        ? '✅ ตั้งค่า LINE_CHANNEL_ACCESS_TOKEN เรียบร้อยแล้ว (เก็บปลอดภัยฝั่ง Server)'
+        : '⚠️ ยังไม่ได้ตั้งค่า LINE_CHANNEL_ACCESS_TOKEN ใน Script Properties';
+    } catch (err) {
+      if (String(err.message || '').indexOf('รหัสผ่านผู้ดูแล') !== -1) {
+        lockAdminTab();
+      }
+      toast(err.message || 'โหลดหน้าผู้ดูแลไม่สำเร็จ', true);
+    } finally {
+      hideLoading();
+    }
+  }
+
+  function renderPendingEmployees(list) {
+    $('pendingEmpCount').textContent = String(list.length);
+    const el = $('pendingEmpList');
+    if (!list.length) {
+      el.innerHTML = '<div class="empty-state">ไม่มีพนักงานรออนุมัติ</div>';
+      return;
+    }
+    el.innerHTML = list.map(function (e) {
+      return (
+        '<div class="pending-item">' +
+          '<div>' +
+            '<div style="font-weight:600;font-size:14px;">' + escapeHtml(e.FullName) + ' (' + escapeHtml(e.Nickname) + ')</div>' +
+            '<div style="font-size:12px;color:#5b7265;">' + escapeHtml(e.EmployeeID) + ' • แผนก: ' + escapeHtml(e.Department) + ' • LINE: ' + escapeHtml(e.LineDisplayName) + '</div>' +
+          '</div>' +
+          '<div class="pending-actions">' +
+            '<button type="button" class="btn btn-primary btn-sm" data-emp-approve="' + escapeHtml(e.EmployeeID) + '" data-role="staff">✓ อนุมัติพนักงาน</button>' +
+            '<button type="button" class="btn btn-outline btn-sm" data-emp-approve="' + escapeHtml(e.EmployeeID) + '" data-role="admin">★ ตั้งเป็น Admin</button>' +
+            '<button type="button" class="btn btn-danger btn-sm" data-emp-reject="' + escapeHtml(e.EmployeeID) + '">ไม่อนุมัติ</button>' +
+          '</div>' +
+        '</div>'
+      );
+    }).join('');
+
+    el.querySelectorAll('[data-emp-approve]').forEach(function (btn) {
+      btn.addEventListener('click', async function () {
+        const empId = btn.getAttribute('data-emp-approve');
+        const role = btn.getAttribute('data-role');
+        try {
+          showLoading('กำลังอนุมัติพนักงาน...');
+          const res = await gasRun('approveEmployee', state.lineProfile.userId, empId, 'approve', role, state.unlockedAdminPass);
+          toast(res.message);
+          loadAdminView();
+        } catch (err) {
+          toast(err.message, true);
+        } finally {
+          hideLoading();
+        }
+      });
+    });
+
+    el.querySelectorAll('[data-emp-reject]').forEach(function (btn) {
+      btn.addEventListener('click', async function () {
+        const empId = btn.getAttribute('data-emp-reject');
+        try {
+          showLoading('กำลังอัปเดตสถานะ...');
+          const res = await gasRun('approveEmployee', state.lineProfile.userId, empId, 'reject', 'staff', state.unlockedAdminPass);
+          toast(res.message);
+          loadAdminView();
+        } catch (err) {
+          toast(err.message, true);
+        } finally {
+          hideLoading();
+        }
+      });
+    });
+  }
+
+  function renderPendingLeaves(list) {
+    $('pendingLeaveCount').textContent = String(list.length);
+    const el = $('pendingLeaveList');
+    if (!list.length) {
+      el.innerHTML = '<div class="empty-state">ไม่มีใบลารออนุมัติ</div>';
+      return;
+    }
+    el.innerHTML = list.map(function (lv) {
+      const attach = lv.AttachmentUrl
+        ? ' • <a href="' + escapeHtml(lv.AttachmentUrl) + '" target="_blank" rel="noopener" style="color:#166534;font-weight:600;">ดูเอกสารแนบ</a>'
+        : '';
+      return (
+        '<div class="pending-item">' +
+          '<div>' +
+            '<div style="font-weight:600;font-size:14px;">' + escapeHtml(lv.FullName) + ' — ' + escapeHtml(lv.LeaveType) + '</div>' +
+            '<div style="font-size:12px;color:#5b7265;">วันที่ ' + escapeHtml(lv.StartDate) + ' ถึง ' + escapeHtml(lv.EndDate) + attach + '</div>' +
+            '<div style="font-size:12.5px;margin-top:3px;">เหตุผล: ' + escapeHtml(lv.Reason) + '</div>' +
+          '</div>' +
+          '<div class="pending-actions">' +
+            '<button type="button" class="btn btn-primary btn-sm" data-lv-action="approve" data-lv-id="' + escapeHtml(lv.LeaveID) + '">✓ อนุมัติ</button>' +
+            '<button type="button" class="btn btn-danger btn-sm" data-lv-action="reject" data-lv-id="' + escapeHtml(lv.LeaveID) + '">✗ ไม่อนุมัติ</button>' +
+          '</div>' +
+        '</div>'
+      );
+    }).join('');
+
+    el.querySelectorAll('[data-lv-action]').forEach(function (btn) {
+      btn.addEventListener('click', async function () {
+        const leaveId = btn.getAttribute('data-lv-id');
+        const decision = btn.getAttribute('data-lv-action');
+        try {
+          showLoading('กำลังอัปเดตใบลา...');
+          const res = await gasRun('updateLeaveApproval', state.lineProfile.userId, leaveId, decision, state.unlockedAdminPass);
+          toast(res.message);
+          loadAdminView();
+        } catch (err) {
+          toast(err.message, true);
+        } finally {
+          hideLoading();
+        }
+      });
+    });
+  }
+
+  async function handleOpenQrPoster() {
+    try {
+      showLoading('กำลังสร้างป้าย QR Code...');
+      const data = await gasRun('getQrCodePayload', state.lineProfile.userId, state.unlockedAdminPass);
+      $('qrFarmTitle').textContent = data.farmName || 'สวนเกื้อบุญ';
+      $('qrCompanySub').textContent = data.companyName || 'บริษัท กาฬสินธุ์ เกื้อบุญ จำกัด';
+      $('qrUrlHint').textContent = data.url || '';
+      const target = $('qrCodeTarget');
+      target.innerHTML = '';
+      if (typeof QRCode !== 'undefined' && data.url) {
+        state.qrInstance = new QRCode(target, {
+          text: data.url,
+          width: 220,
+          height: 220,
+          colorDark: '#14532d',
+          colorLight: '#ffffff',
+          correctLevel: QRCode.CorrectLevel.L
+        });
+      }
+      $('qrModal').classList.remove('hidden');
+    } catch (err) {
+      toast(err.message || 'สร้าง QR Code ไม่สำเร็จ', true);
+    } finally {
+      hideLoading();
+    }
+  }
+
+  /* ---------------- Event Bindings ---------------- */
+
+  function bindEvents() {
+    // External Browser Admin Password Login
+    $('adminPinForm').addEventListener('submit', async function (e) {
+      e.preventDefault();
+      try {
+        showLoading('กำลังตรวจสอบรหัสผ่านผู้ดูแล...');
+        const pin = $('adminPinInput').value.trim();
+        const res = await gasRun('verifyAdminWebPin', pin);
+        sessionStorage.setItem('kb_admin_web_session', JSON.stringify(res.lineProfile));
+        $('adminPinInput').value = '';
+        await bootstrapWithProfile(res.lineProfile);
+        toast('ยินดีต้อนรับครับ น้าราม');
+      } catch (err) {
+        toast(err.message || 'รหัสผ่านไม่ถูกต้อง', true);
+      } finally {
+        hideLoading();
+      }
+    });
+
+    // Admin Tab Password Gate
+    $('adminUnlockForm').addEventListener('submit', async function (e) {
+      e.preventDefault();
+      const pass = $('adminUnlockInput').value.trim();
+      if (!pass) return;
+      try {
+        showLoading('กำลังตรวจสอบรหัสผ่าน...');
+        await gasRun('verifyAdminAccess', state.lineProfile.userId, pass);
+        state.unlockedAdminPass = pass;
+        $('adminUnlockInput').value = '';
+        renderAdminLockState();
+        await loadAdminView();
+        toast('ปลดล็อกหน้าตั้งค่าผู้ดูแลแล้ว');
+      } catch (err) {
+        state.unlockedAdminPass = '';
+        toast(err.message || 'รหัสผ่านผู้ดูแลไม่ถูกต้อง', true);
+      } finally {
+        hideLoading();
+      }
+    });
+
+    $('btnLockAdmin').addEventListener('click', function () {
+      lockAdminTab();
+      toast('ล็อกหน้าตั้งค่าผู้ดูแลเรียบร้อย');
+    });
+
+    // Registration
+    $('registerForm').addEventListener('submit', async function (e) {
+      e.preventDefault();
+      try {
+        showLoading('กำลังบันทึกการลงทะเบียน...');
+        const res = await gasRun('registerEmployee', {
+          lineUserId: state.lineProfile.userId,
+          lineDisplayName: state.lineProfile.displayName,
+          fullName: $('regFullName').value.trim(),
+          nickname: $('regNickname').value.trim(),
+          department: $('regDept').value
+        });
+        toast(res.message);
+        initApp();
+      } catch (err) {
+        toast(err.message, true);
+      } finally {
+        hideLoading();
+      }
+    });
+
+    $('btnRefreshAuth').addEventListener('click', initApp);
+    $('btnRefreshGps').addEventListener('click', refreshGps);
+    $('btnRefreshToday').addEventListener('click', async function () {
+      try {
+        showLoading('กำลังรีเฟรชข้อมูล...');
+        const initData = await gasRun('getInitialState', state.lineProfile);
+        state.todayLogs = initData.todayLogs || [];
+        state.todayLeave = initData.todayLeave || null;
+        renderTodayAttendance();
+        refreshGps();
+      } catch (err) {
+        toast(err.message, true);
+      } finally {
+        hideLoading();
+      }
+    });
+
+    // Bottom Navigation
+    document.querySelectorAll('.nav-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        switchTab(btn.getAttribute('data-tab'));
+      });
+    });
+
+    // 4 Action buttons
+    document.querySelectorAll('.action-btn[data-action]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        openAttendanceModal(btn.getAttribute('data-action'));
+      });
+    });
+
+    // Live WebRTC Selfie modal
+    $('btnCloseSelfieModal').addEventListener('click', closeSelfieModal);
+    $('btnSnapSelfie').addEventListener('click', snapLiveSelfieFrame);
+    $('btnRetakeSelfie').addEventListener('click', startLiveFrontCamera);
+    $('btnConfirmAttendance').addEventListener('click', handleConfirmAttendance);
+
+    // Leave modal
+    $('btnOpenLeave').addEventListener('click', function () {
+      $('leaveModal').classList.remove('hidden');
+    });
+    $('btnCloseLeaveModal').addEventListener('click', function () {
+      $('leaveModal').classList.add('hidden');
+    });
+
+    $('leaveAttachment').addEventListener('change', async function (e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) {
+        state.leaveAttachmentBase64 = '';
+        $('leaveFileName').textContent = '';
+        return;
+      }
+      try {
+        showLoading('กำลังเตรียมไฟล์แนบ...');
+        state.leaveAttachmentBase64 = await compressImageFile(file, 1000, 0.75);
+        $('leaveFileName').textContent = 'แนบแล้ว: ' + file.name;
+      } catch (err) {
+        toast(err.message, true);
+      } finally {
+        hideLoading();
+      }
+    });
+
+    $('leaveForm').addEventListener('submit', async function (e) {
+      e.preventDefault();
+      try {
+        showLoading('กำลังส่งใบแจ้งลางาน...');
+        const res = await gasRun('submitLeaveRequest', {
+          lineUserId: state.lineProfile.userId,
+          leaveType: $('leaveType').value,
+          leaveDuration: $('leaveDuration').value,
+          startDate: $('leaveStartDate').value,
+          endDate: $('leaveEndDate').value,
+          reason: $('leaveReason').value.trim(),
+          attachmentBase64: state.leaveAttachmentBase64
+        });
+        toast(res.message);
+        $('leaveModal').classList.add('hidden');
+        $('leaveReason').value = '';
+        $('leaveAttachment').value = '';
+        $('leaveFileName').textContent = '';
+        state.leaveAttachmentBase64 = '';
+        // refresh today state
+        const initData = await gasRun('getInitialState', state.lineProfile);
+        state.todayLeave = initData.todayLeave || null;
+        renderTodayAttendance();
+      } catch (err) {
+        toast(err.message, true);
+      } finally {
+        hideLoading();
+      }
+    });
+
+    // Dashboard controls
+    $('segDaily').addEventListener('click', function () {
+      state.dashMode = 'daily';
+      $('segDaily').classList.add('active');
+      $('segMonthly').classList.remove('active');
+      $('dailyDateControls').classList.remove('hidden');
+      $('dashDailyView').classList.remove('hidden');
+      $('monthlyDateControls').classList.add('hidden');
+      $('dashMonthlyView').classList.add('hidden');
+    });
+
+    $('segMonthly').addEventListener('click', function () {
+      state.dashMode = 'monthly';
+      $('segMonthly').classList.add('active');
+      $('segDaily').classList.remove('active');
+      $('monthlyDateControls').classList.remove('hidden');
+      $('dashMonthlyView').classList.remove('hidden');
+      $('dailyDateControls').classList.add('hidden');
+      $('dashDailyView').classList.add('hidden');
+    });
+
+    $('btnRefreshDash').addEventListener('click', loadDashboard);
+    $('dashDateInput').addEventListener('change', loadDashboard);
+    $('dashMonthInput').addEventListener('change', loadDashboard);
+    $('dashEmpFilter').addEventListener('change', function (e) {
+      state.selectedEmpFilter = e.target.value || 'ALL';
+      renderDashboardFromCache();
+    });
+    $('btnExportCsv').addEventListener('click', handleExportCsv);
+
+    // Admin actions
+    $('btnSetCurrentGps').addEventListener('click', function () {
+      if (!navigator.geolocation) {
+        toast('อุปกรณ์ไม่รองรับ GPS', true);
+        return;
+      }
+      showLoading('กำลังอ่านพิกัดมือถือปัจจุบัน...');
+      navigator.geolocation.getCurrentPosition(
+        async function (pos) {
+          try {
+            const radius = Number($('quickRadiusInput').value || 150);
+            const res = await gasRun(
+              'updateFarmLocation',
+              state.lineProfile.userId,
+              pos.coords.latitude,
+              pos.coords.longitude,
+              radius,
+              state.unlockedAdminPass
+            );
+            state.config.farmLat = res.farmLat;
+            state.config.farmLng = res.farmLng;
+            state.config.allowedRadiusMeters = Number(res.allowedRadiusMeters);
+            toast(res.message);
+            loadAdminView();
+            refreshGps();
+          } catch (err) {
+            toast(err.message, true);
+          } finally {
+            hideLoading();
+          }
+        },
+        function () {
+          hideLoading();
+          toast('ไม่สามารถอ่านพิกัดมือถือได้ กรุณาเปิด GPS', true);
+        },
+        { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
+      );
+    });
+
+    $('btnOpenQrPoster').addEventListener('click', handleOpenQrPoster);
+    $('btnCloseQrModal').addEventListener('click', function () {
+      $('qrModal').classList.add('hidden');
+    });
+    $('btnPrintQr').addEventListener('click', function () {
+      window.print();
+    });
+
+    $('btnTestDigest').addEventListener('click', async function () {
+      try {
+        showLoading('กำลังส่งรายงานสรุปทดสอบเข้า LINE...');
+        const res = await gasRun('triggerTestDigest', state.lineProfile.userId, state.unlockedAdminPass);
+        toast(res.message);
+      } catch (err) {
+        toast(err.message, true);
+      } finally {
+        hideLoading();
+      }
+    });
+
+    $('btnBackupNow').addEventListener('click', async function () {
+      try {
+        showLoading('กำลังสำรองข้อมูลลง Google Drive...');
+        const res = await gasRun('triggerBackupNow', state.lineProfile.userId, state.unlockedAdminPass);
+        toast(res.message || 'สำรองข้อมูลเรียบร้อย');
+      } catch (err) {
+        toast(err.message, true);
+      } finally {
+        hideLoading();
+      }
+    });
+
+    $('settingsForm').addEventListener('submit', async function (e) {
+      e.preventDefault();
+      try {
+        showLoading('กำลังบันทึกการตั้งค่า...');
+        const newPin = $('setNewAdminPin').value.trim();
+        const payload = {
+          FarmName: $('setFarmName').value.trim(),
+          LogoUrl: $('setLogoUrl').value.trim(),
+          MorningTime: $('setMorningTime').value,
+          MorningGraceMin: $('setMorningGrace').value,
+          LunchOutTime: $('setLunchTime').value,
+          AfternoonTime: $('setAfternoonTime').value,
+          AfternoonGraceMin: $('setAfternoonGrace').value,
+          EveningTime: $('setEveningTime').value,
+          MaxGpsAccuracyMeters: $('setMaxAccuracy').value,
+          LineNotifyMode: $('setNotifyMode').value,
+          WorkDays: $('setWorkDays').value.trim(),
+          Holidays: $('setHolidays').value.trim(),
+          LiffId: $('setLiffId').value.trim(),
+          LineGroupId: $('setLineGroupId').value.trim(),
+          RequireSelfie: $('setRequireSelfie').checked,
+          NewAdminPin: newPin
+        };
+        const res = await gasRun('updateAdminSettings', state.lineProfile.userId, payload, state.unlockedAdminPass);
+        if (res.newAdminPinApplied && newPin) {
+          state.unlockedAdminPass = newPin;
+          $('setNewAdminPin').value = '';
+        }
+        toast(res.message);
+        const cfg = await gasRun('getPublicConfig');
+        state.config = cfg;
+        applyBranding(cfg);
+      } catch (err) {
+        toast(err.message, true);
+      } finally {
+        hideLoading();
+      }
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    bindEvents();
+    initApp();
+  });
+})();
+</script>
+
+</body>
+</html>
