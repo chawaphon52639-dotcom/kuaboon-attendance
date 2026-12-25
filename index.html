@@ -1569,9 +1569,9 @@
             <div class="form-group">
               <label for="setNotifyMode">โหมดแจ้งเตือน LINE</label>
               <select id="setNotifyMode" class="form-control">
-                <option value="BOTH">BOTH (ส่งการ์ดรูปถ่ายทุกครั้งที่สแกน + สรุปรายวันพร้อมรูป)</option>
-                <option value="REALTIME">REALTIME (ส่งการ์ดรูปถ่ายทันทีทุกครั้งที่สแกน)</option>
-                <option value="DIGEST">DIGEST (ส่งอัลบั้มรูปสรุปวันละ 3 รอบ - ประหยัดโควต้า)</option>
+                <option value="DIGEST">DIGEST — สูตรที่ 1 (อัลบั้มรูปครบทุกคน วันละ 4 รอบ • ฟรี 0 บาท)</option>
+                <option value="BOTH">BOTH (เด้งรูปทุกครั้งที่สแกน + สรุปวันละ 4 รอบ)</option>
+                <option value="REALTIME">REALTIME (เด้งรูปทันทีทุกครั้งที่สแกน)</option>
               </select>
             </div>
           </div>
@@ -1588,8 +1588,11 @@
             <input id="setLiffId" type="text" class="form-control" placeholder="1234567890-xxxxxxxx" />
           </div>
           <div class="form-group">
-            <label for="setLineGroupId">LINE Group ID</label>
-            <input id="setLineGroupId" type="text" class="form-control" placeholder="Cxxxxxxxxxxxxxxxxx" />
+            <label for="setLineGroupId">รหัสปลายทางรับรายงาน LINE (Group ID หรือ User ID น้าราม)</label>
+            <div style="display:flex;gap:6px;">
+              <input id="setLineGroupId" type="text" class="form-control" placeholder="C... หรือเว้นว่างเพื่อส่งเข้าแชตน้ารามคนเดียว" style="flex:1;" />
+              <button id="btnUsePersonalChat" type="button" class="btn btn-outline btn-sm" style="white-space:nowrap;">👤 ส่งเข้าแชตน้าราม</button>
+            </div>
           </div>
           <div class="form-group">
             <label for="setNewAdminPin">เปลี่ยนรหัสผ่านผู้ดูแลใหม่ (เว้นว่างหากใช้รหัสเดิม)</label>
@@ -2762,10 +2765,19 @@
       $('setLineGroupId').value = s.LineGroupId || '';
       $('setNewAdminPin').value = '';
       $('setRequireSelfie').checked = Boolean(s.RequireSelfie);
+      state.adminLineUserId = adminCfg.adminLineUserId || '';
 
-      $('tokenStatusNote').textContent = adminCfg.hasLineToken
-        ? '✅ ตั้งค่า LINE_CHANNEL_ACCESS_TOKEN เรียบร้อยแล้ว (เก็บปลอดภัยฝั่ง Server)'
-        : '⚠️ ยังไม่ได้ตั้งค่า LINE_CHANNEL_ACCESS_TOKEN ใน Script Properties';
+      let quotaHtml = adminCfg.hasLineToken
+        ? '✅ เชื่อมต่อบอท LINE เรียบร้อยแล้ว'
+        : '⚠️ ยังไม่ได้ตั้งค่า LINE_CHANNEL_ACCESS_TOKEN';
+
+      if (adminCfg.lineQuota) {
+        const q = adminCfg.lineQuota;
+        const monthlyEst = q.memberCount * 4 * 25;
+        quotaHtml += ' • 📊 โควต้าเดือนนี้ใช้ไป ' + q.used + ' / ' + q.limit + ' ข้อความ' +
+          ' (ห้องปลายทางมีผู้รับ ' + q.memberCount + ' คน ≈ ใช้ ' + monthlyEst + ' ข้อความ/เดือน สำหรับ 4 รอบ/วัน)';
+      }
+      $('tokenStatusNote').textContent = quotaHtml;
     } catch (err) {
       if (String(err.message || '').indexOf('รหัสผ่านผู้ดูแล') !== -1) {
         lockAdminTab();
@@ -3163,6 +3175,14 @@
         toast(err.message, true);
       } finally {
         hideLoading();
+      }
+    });
+
+    $('btnUsePersonalChat').addEventListener('click', function () {
+      const uid = state.adminLineUserId || (state.lineProfile && state.lineProfile.userId) || '';
+      if (uid) {
+        $('setLineGroupId').value = uid;
+        toast('ตั้งปลายทางเป็นแชตส่วนตัวน้ารามแล้ว กด "บันทึกการตั้งค่า" ด้านล่างเพื่อยืนยัน');
       }
     });
 
