@@ -1114,6 +1114,64 @@
     margin-top: 8px;
   }
 
+  /* Attendance E-Slip Receipt Modal */
+  .receipt-slip-wrap {
+    background: linear-gradient(155deg, #0f3d21 0%, #166534 100%);
+    border: 2.5px solid var(--gold-bright);
+    border-radius: 20px;
+    padding: 10px;
+    box-shadow: 0 12px 30px rgba(16, 66, 37, 0.28);
+    margin-bottom: 12px;
+    text-align: center;
+  }
+
+  .receipt-slip-img {
+    width: 100%;
+    max-width: 350px;
+    height: auto;
+    border-radius: 14px;
+    display: block;
+    margin: 0 auto;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
+  }
+
+  .receipt-hint {
+    font-size: 11.5px;
+    color: #fef3c7;
+    margin-top: 7px;
+    line-height: 1.4;
+  }
+
+  .manage-item {
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 10px 12px;
+    background: var(--mint-bg);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .manage-info {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .manage-actions {
+    display: flex;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .btn-xs {
+    padding: 6px 10px;
+    font-size: 11.5px;
+    border-radius: 9px;
+    width: auto;
+    font-weight: 600;
+  }
+
   @media print {
     body { background: #fff !important; }
     .app-shell, .bottom-nav, .toast-container, .loading-overlay, .no-print {
@@ -1465,6 +1523,11 @@
           <button id="btnLockAdmin" type="button" class="btn btn-danger btn-sm" style="padding:5px 11px;font-size:12px;">🔒 ล็อกทันที</button>
         </div>
 
+        <!-- Quick Link to Google Sheets -->
+        <button id="btnOpenSheetTop" type="button" class="btn btn-primary" style="background:linear-gradient(135deg,#0f766e 0%,#15803d 100%);">
+          📗 เปิดตารางฐานข้อมูล Google Sheets
+        </button>
+
       <!-- Pending Employees -->
       <section class="card">
         <h2 class="card-title">
@@ -1485,6 +1548,40 @@
         <div id="pendingLeaveList" class="timeline">
           <div class="empty-state">ไม่มีใบลารออนุมัติ</div>
         </div>
+      </section>
+
+      <!-- All Registered Employees Management (Edit / Delete) -->
+      <section class="card">
+        <h2 class="card-title">
+          <span class="card-title-left">👥 จัดการ / แก้ไข / ลบ พนักงาน</span>
+          <span id="allEmpManageCount" class="status-chip chip-present">0</span>
+        </h2>
+        <div id="allEmpManageList" class="timeline">
+          <div class="empty-state">กำลังโหลดรายชื่อ...</div>
+        </div>
+      </section>
+
+      <!-- Manage / Delete Attendance & Test Logs -->
+      <section class="card">
+        <h2 class="card-title">
+          <span class="card-title-left">🗂️ ลบ/จัดการประวัติสแกน & ข้อมูลทดสอบ</span>
+        </h2>
+        <div class="date-row" style="margin-bottom:10px;">
+          <input id="manageLogDateInput" type="date" class="form-control" style="padding:8px 11px;" />
+          <button id="btnLoadManageLogs" type="button" class="btn btn-outline btn-sm" style="white-space:nowrap;">ค้นหา</button>
+          <button id="btnClearDateLogs" type="button" class="btn btn-danger btn-sm" style="white-space:nowrap;">🧹 ล้างทั้งวัน</button>
+        </div>
+        <div id="manageAttLogList" class="timeline" style="margin-bottom:10px;">
+          <div class="empty-state">ไม่มีรายการลงเวลาในวันที่เลือก</div>
+        </div>
+        <details style="margin-top:6px;">
+          <summary style="cursor:pointer;font-size:12.5px;font-weight:600;color:#14532d;padding:4px 0;">
+            📝 ดูและลบประวัติใบลาล่าสุด
+          </summary>
+          <div id="manageLeaveLogList" class="timeline" style="margin-top:8px;">
+            <div class="empty-state">ยังไม่มีประวัติใบลา</div>
+          </div>
+        </details>
       </section>
 
       <!-- 1-Click GPS Setup -->
@@ -1750,6 +1847,80 @@
     </div>
   </div>
 
+  <!-- Modal: Green Attendance Confirmation E-Slip (Stays Open Until Closed!) -->
+  <div id="receiptModal" class="modal-backdrop hidden">
+    <div class="modal-sheet" style="background:linear-gradient(180deg,#f0fdf4 0%,#ffffff 100%);border:2px solid #10a84a;">
+      <div class="modal-header" style="margin-bottom:10px;">
+        <h3 style="color:#14532d;">✅ บันทึกเวลาเรียบร้อยแล้ว!</h3>
+        <button id="btnCloseReceiptTop" type="button" class="close-btn">&times;</button>
+      </div>
+      <div class="receipt-slip-wrap">
+        <img id="receiptSlipImg" class="receipt-slip-img" alt="บัตรยืนยันการลงเวลาสวนเกื้อบุญ" />
+        <div class="receipt-hint">
+          💡 แตะปุ่มแชร์ด้านล่าง หรือ <strong>แตะค้างที่รูปบัตรนี้</strong> เพื่อบันทึกรูป/ส่งเข้ากลุ่ม LINE ได้ทันที
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <button id="btnShareReceiptLine" type="button" class="btn btn-primary" style="font-size:15px;">
+          💚 แชร์บัตรนี้เข้ากลุ่ม LINE
+        </button>
+        <div class="btn-row">
+          <button id="btnSaveReceiptImg" type="button" class="btn btn-gold btn-sm" style="width:100%;padding:11px 10px;">
+            💾 บันทึกรูปบัตร
+          </button>
+          <button id="btnDoneReceipt" type="button" class="btn btn-outline btn-sm" style="width:100%;padding:11px 10px;">
+            ✓ เสร็จสิ้น / ปิด
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Edit Employee (Admin) -->
+  <div id="editEmpModal" class="modal-backdrop hidden">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 id="editEmpModalTitle">✏️ แก้ไขข้อมูลพนักงาน</h3>
+        <button id="btnCloseEditEmpModal" type="button" class="close-btn">&times;</button>
+      </div>
+      <form id="editEmpForm">
+        <input id="editEmpId" type="hidden" />
+        <div class="form-group">
+          <label for="editEmpFullName">ชื่อ-นามสกุลจริง *</label>
+          <input id="editEmpFullName" type="text" class="form-control" required />
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="editEmpNickname">ชื่อเล่น *</label>
+            <input id="editEmpNickname" type="text" class="form-control" required />
+          </div>
+          <div class="form-group">
+            <label for="editEmpDept">แผนก / ฝ่าย</label>
+            <input id="editEmpDept" type="text" class="form-control" placeholder="เช่น สวน/แปลงปลูก" />
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="editEmpRole">สิทธิ์ในระบบ</label>
+            <select id="editEmpRole" class="form-control">
+              <option value="staff">พนักงานทั่วไป (staff)</option>
+              <option value="admin">ผู้ดูแลระบบ (admin)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="editEmpStatus">สถานะบัญชี</label>
+            <select id="editEmpStatus" class="form-control">
+              <option value="active">ใช้งานปกติ (active)</option>
+              <option value="pending">รออนุมัติ (pending)</option>
+              <option value="inactive">ระงับการใช้งาน (inactive)</option>
+            </select>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary">💾 บันทึกการแก้ไขพนักงาน</button>
+      </form>
+    </div>
+  </div>
+
   <script>
     window.__INITIAL_MODE__ = "";
     window.__INITIAL_TOKEN__ = "";
@@ -1791,6 +1962,11 @@
     gps: { lat: null, lng: null, accuracy: null, distance: null, ok: false, error: null },
     selectedAction: null,
     selfieBase64: '',
+    lastReceiptDataUrl: '',
+    lastReceiptFilename: '',
+    lastReceiptSummaryText: '',
+    spreadsheetUrl: 'https://docs.google.com/spreadsheets/d/1dyoAWleratYCJsvExedl8SQv1SuUKrqSEbxLzmqUWqY/edit',
+    allEmployeesCache: [],
     cameraStream: null,
     leaveAttachmentBase64: '',
     activeTab: 'checkin',
@@ -2518,6 +2694,8 @@
       toast('กรุณากดปุ่ม "📸 กดถ่ายภาพเซลฟี่สด" ก่อนยืนยัน', true);
       return;
     }
+    const capturedPhotoDataUrl = state.selfieBase64;
+    const noteText = $('attendanceNote').value.trim();
     try {
       showLoading('กำลังตรวจสอบพิกัดและบันทึกเวลา...');
       const res = await gasRun('submitAttendance', {
@@ -2526,20 +2704,227 @@
         lat: state.gps.lat,
         lng: state.gps.lng,
         accuracy: state.gps.accuracy,
-        photoBase64: state.selfieBase64,
-        note: $('attendanceNote').value.trim(),
+        photoBase64: capturedPhotoDataUrl,
+        note: noteText,
         deviceInfo: navigator.userAgent.slice(0, 120)
       });
 
       state.todayLogs = res.todayLogs || state.todayLogs;
       renderTodayAttendance();
       closeSelfieModal();
-      toast(res.message || 'บันทึกเวลาเรียบร้อย', false);
+      await showAttendanceReceiptModal(res.log, capturedPhotoDataUrl, noteText);
     } catch (err) {
       toast(err.message || 'ไม่สามารถบันทึกเวลาได้', true);
     } finally {
       hideLoading();
     }
+  }
+
+  function loadImgAsync(src) {
+    return new Promise(function (resolve) {
+      if (!src) { resolve(null); return; }
+      const img = new Image();
+      img.onload = function () { resolve(img); };
+      img.onerror = function () { resolve(null); };
+      img.src = src;
+    });
+  }
+
+  function roundRectPath(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  async function showAttendanceReceiptModal(logObj, photoDataUrl, noteText) {
+    const emp = state.employee || {};
+    const cfg = state.config || {};
+    const meta = ACTION_META[logObj.ActionType] || { label: logObj.ActionLabel || 'ลงเวลา', emoji: '✅' };
+    const isLate = logObj.Status === 'สาย';
+    const statusText = isLate ? ('มาสาย ' + logObj.LateMinutes + ' นาที') : (logObj.Status || 'ตรงเวลา');
+
+    const W = 720;
+    const H = photoDataUrl ? 1040 : 620;
+    const canvas = document.createElement('canvas');
+    canvas.width = W;
+    canvas.height = H;
+    const ctx = canvas.getContext('2d');
+
+    // Emerald Botanical Background Gradient
+    const bgGrad = ctx.createLinearGradient(0, 0, W, H);
+    bgGrad.addColorStop(0, '#0f3d21');
+    bgGrad.addColorStop(0.5, '#14532d');
+    bgGrad.addColorStop(1, '#0d351d');
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, W, H);
+
+    // Outer Gold Frame
+    ctx.strokeStyle = '#f5b700';
+    ctx.lineWidth = 5;
+    roundRectPath(ctx, 18, 18, W - 36, H - 36, 28);
+    ctx.stroke();
+
+    // Inner White Card Surface
+    ctx.fillStyle = '#ffffff';
+    roundRectPath(ctx, 34, 150, W - 68, H - 186, 24);
+    ctx.fill();
+
+    // Top Header Titles
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#fde68a';
+    ctx.font = 'bold 22px Prompt, Sarabun, sans-serif';
+    ctx.fillText('✓ บัตรยืนยันการลงเวลาพนักงาน', W / 2, 66);
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 34px Prompt, Sarabun, sans-serif';
+    ctx.fillText((cfg.farmName || 'สวนเกื้อบุญ'), W / 2, 108);
+
+    ctx.fillStyle = '#bbf7d0';
+    ctx.font = '18px Prompt, Sarabun, sans-serif';
+    ctx.fillText((cfg.companyName || 'บริษัท กาฬสินธุ์ เกื้อบุญ จำกัด'), W / 2, 134);
+
+    // Action & Status Pill inside White Card
+    ctx.fillStyle = isLate ? '#fef3c7' : '#dcfce7';
+    roundRectPath(ctx, 64, 174, W - 128, 72, 18);
+    ctx.fill();
+    ctx.strokeStyle = isLate ? '#f59e0b' : '#10a84a';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    ctx.fillStyle = isLate ? '#92400e' : '#14532d';
+    ctx.font = 'bold 28px Prompt, Sarabun, sans-serif';
+    ctx.fillText(meta.emoji + ' ' + meta.label + '  •  ' + statusText, W / 2, 220);
+
+    let infoStartY = 272;
+
+    // Draw Selfie Photo in center
+    if (photoDataUrl) {
+      const selfieImg = await loadImgAsync(photoDataUrl);
+      if (selfieImg) {
+        const boxW = 360;
+        const boxH = 420;
+        const boxX = (W - boxW) / 2;
+        const boxY = 264;
+
+        ctx.save();
+        roundRectPath(ctx, boxX, boxY, boxW, boxH, 18);
+        ctx.clip();
+        const imgRatio = Math.max(boxW / selfieImg.width, boxH / selfieImg.height);
+        const drawW = selfieImg.width * imgRatio;
+        const drawH = selfieImg.height * imgRatio;
+        ctx.drawImage(selfieImg, boxX + (boxW - drawW) / 2, boxY + (boxH - drawH) / 2, drawW, drawH);
+        ctx.restore();
+
+        ctx.strokeStyle = '#10a84a';
+        ctx.lineWidth = 4;
+        roundRectPath(ctx, boxX, boxY, boxW, boxH, 18);
+        ctx.stroke();
+
+        infoStartY = boxY + boxH + 34;
+      }
+    }
+
+    // Employee & Timestamp Details Table
+    const rows = [
+      ['พนักงาน', (emp.FullName || '-') + (emp.Nickname ? ' (' + emp.Nickname + ')' : '')],
+      ['รหัส / แผนก', (emp.EmployeeID || '-') + '  •  ' + (emp.Department || 'ทั่วไป')],
+      ['วันที่บันทึก', $('thaiDateText').textContent || logObj.Date],
+      ['เวลาบันทึกจริง', String(logObj.Time || '') + ' น.'],
+      ['พิกัดหน้าสวน', 'อยู่ในพื้นที่ ✓ (ห่าง ' + (logObj.DistanceMeters || 0) + ' เมตร)'],
+      ['เลขที่อ้างอิง', String(logObj.LogID || '-')]
+    ];
+    if (noteText) {
+      rows.splice(5, 0, ['หมายเหตุ', noteText]);
+    }
+
+    ctx.textAlign = 'left';
+    let y = infoStartY;
+    rows.forEach(function (pair, idx) {
+      if (idx > 0) {
+        ctx.strokeStyle = '#e5efe8';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(68, y - 24);
+        ctx.lineTo(W - 68, y - 24);
+        ctx.stroke();
+      }
+      ctx.fillStyle = '#5b7265';
+      ctx.font = '20px Prompt, Sarabun, sans-serif';
+      ctx.fillText(pair[0], 72, y);
+
+      ctx.fillStyle = '#11261a';
+      ctx.font = 'bold 21px Prompt, Sarabun, sans-serif';
+      ctx.textAlign = 'right';
+      ctx.fillText(String(pair[1]).slice(0, 38), W - 72, y);
+      ctx.textAlign = 'left';
+      y += 44;
+    });
+
+    const slipDataUrl = canvas.toDataURL('image/jpeg', 0.88);
+    state.lastReceiptDataUrl = slipDataUrl;
+    state.lastReceiptFilename = 'บัตรลงเวลา_' + (emp.EmployeeID || 'KB') + '_' + logObj.Date + '_' + logObj.ActionType + '.jpg';
+    state.lastReceiptSummaryText =
+      '✅ ยืนยัน' + meta.label + ' | ' + (emp.FullName || '') + (emp.Nickname ? ' (' + emp.Nickname + ')' : '') +
+      '\n🕒 เวลา ' + logObj.Time + ' น. (' + statusText + ') • ห่างจุดสแกน ' + (logObj.DistanceMeters || 0) + ' ม.';
+
+    $('receiptSlipImg').src = slipDataUrl;
+    $('receiptModal').classList.remove('hidden');
+  }
+
+  function dataUrlToBlob(dataUrl) {
+    const parts = dataUrl.split(',');
+    const mime = (parts[0].match(/:(.*?);/) || [null, 'image/jpeg'])[1];
+    const bin = atob(parts[1]);
+    const arr = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+    return new Blob([arr], { type: mime });
+  }
+
+  function downloadReceiptImage() {
+    if (!state.lastReceiptDataUrl) return;
+    const blob = dataUrlToBlob(state.lastReceiptDataUrl);
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = state.lastReceiptFilename || 'บัตรลงเวลาเกื้อบุญ.jpg';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+    toast('บันทึกรูปบัตรแล้ว (หรือแตะค้างที่รูปบัตรเพื่อบันทึกเข้าอัลบั้มมือถือ)');
+  }
+
+  async function shareReceiptToLine() {
+    if (!state.lastReceiptDataUrl) return;
+    try {
+      const blob = dataUrlToBlob(state.lastReceiptDataUrl);
+      const file = new File([blob], state.lastReceiptFilename || 'receipt.jpg', { type: 'image/jpeg' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({
+          files: [file],
+          title: 'บัตรยืนยันการลงเวลา สวนเกื้อบุญ',
+          text: state.lastReceiptSummaryText
+        });
+        return;
+      }
+      if (navigator.share) {
+        await navigator.share({
+          title: 'บัตรยืนยันการลงเวลา สวนเกื้อบุญ',
+          text: state.lastReceiptSummaryText
+        });
+        return;
+      }
+    } catch (err) {
+      if (err && err.name === 'AbortError') return;
+      console.warn('Web Share fallback:', err);
+    }
+    // Fallback inside WebViews where navigator.share isn't exposed: trigger download + clear tip
+    downloadReceiptImage();
+    toast('แตะค้างที่รูปบัตรด้านบน แล้วเลือก "แชร์" หรือ "บันทึกภาพ" ส่งเข้ากลุ่ม LINE ได้เลยครับ');
   }
 
   /* ---------------- Tab 2: Dashboard ---------------- */
@@ -2741,13 +3126,20 @@
 
       renderPendingEmployees(dash.pendingEmployees || []);
       renderPendingLeaves(dash.pendingLeaves || []);
+      renderAllEmployeesManage(dash.allEmployees || []);
       updateAdminBadge((dash.pendingEmployees || []).length + (dash.pendingLeaves || []).length);
 
       const s = adminCfg.settings;
+      if (adminCfg.spreadsheetUrl) state.spreadsheetUrl = adminCfg.spreadsheetUrl;
       $('currentFarmCoordText').textContent =
         'พิกัดหน้าสวนปัจจุบัน: ' + s.FarmLat + ', ' + s.FarmLng + ' (รัศมี ' + s.AllowedRadiusMeters + ' ม.)';
       $('quickRadiusInput').value = s.AllowedRadiusMeters || 150;
-      $('openSheetLink').href = adminCfg.spreadsheetUrl || '#';
+      $('openSheetLink').href = state.spreadsheetUrl;
+
+      if (!$('manageLogDateInput').value) {
+        $('manageLogDateInput').value = state.config.today;
+      }
+      loadAdminLogsForDate($('manageLogDateInput').value || state.config.today);
 
       $('setFarmName').value = s.FarmName || '';
       $('setLogoUrl').value = s.LogoUrl || '';
@@ -2889,6 +3281,188 @@
     });
   }
 
+  function renderAllEmployeesManage(list) {
+    state.allEmployeesCache = list || [];
+    $('allEmpManageCount').textContent = list.length + ' คน';
+    const el = $('allEmpManageList');
+    if (!list.length) {
+      el.innerHTML = '<div class="empty-state">ยังไม่มีรายชื่อพนักงานในระบบ</div>';
+      return;
+    }
+
+    el.innerHTML = list.map(function (e) {
+      const st = String(e.Status || 'pending').toLowerCase();
+      const role = String(e.Role || 'staff').toLowerCase();
+      const stBadge = st === 'active'
+        ? '<span class="status-chip chip-present">ปกติ</span>'
+        : (st === 'pending' ? '<span class="status-chip chip-late">รออนุมัติ</span>' : '<span class="status-chip chip-absent">ระงับ</span>');
+      const roleTag = role === 'admin' ? ' • <strong style="color:#b45309;">Admin</strong>' : '';
+      const isSelf = state.employee && String(state.employee.EmployeeID) === String(e.EmployeeID);
+
+      return (
+        '<div class="manage-item">' +
+          '<div class="manage-info">' +
+            '<div style="font-weight:600;font-size:13.5px;color:#11261a;">' +
+              escapeHtml(e.FullName) + (e.Nickname ? ' (' + escapeHtml(e.Nickname) + ')' : '') +
+            '</div>' +
+            '<div style="font-size:11.5px;color:#5b7265;margin-top:2px;">' +
+              escapeHtml(e.EmployeeID) + ' • ' + escapeHtml(e.Department || 'ทั่วไป') + roleTag +
+            '</div>' +
+            '<div style="margin-top:4px;">' + stBadge + '</div>' +
+          '</div>' +
+          '<div class="manage-actions">' +
+            '<button type="button" class="btn btn-outline btn-xs" data-emp-edit="' + escapeHtml(e.EmployeeID) + '">✏️ แก้ไข</button>' +
+            (isSelf ? '' : '<button type="button" class="btn btn-danger btn-xs" data-emp-del="' + escapeHtml(e.EmployeeID) + '">🗑️ ลบ</button>') +
+          '</div>' +
+        '</div>'
+      );
+    }).join('');
+
+    el.querySelectorAll('[data-emp-edit]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        openEditEmpModal(btn.getAttribute('data-emp-edit'));
+      });
+    });
+
+    el.querySelectorAll('[data-emp-del]').forEach(function (btn) {
+      btn.addEventListener('click', async function () {
+        const empId = btn.getAttribute('data-emp-del');
+        const emp = state.allEmployeesCache.find(function (x) { return String(x.EmployeeID) === empId; });
+        const label = emp ? (emp.FullName + ' (' + empId + ')') : empId;
+        if (!window.confirm('ยืนยันการลบพนักงาน "' + label + '" ออกจากระบบหรือไม่?')) return;
+        try {
+          showLoading('กำลังลบข้อมูลพนักงาน...');
+          const res = await gasRun('deleteEmployeeAdmin', state.lineProfile.userId, empId, state.unlockedAdminPass);
+          toast(res.message);
+          loadAdminView();
+        } catch (err) {
+          toast(err.message, true);
+        } finally {
+          hideLoading();
+        }
+      });
+    });
+  }
+
+  function openEditEmpModal(empId) {
+    const emp = (state.allEmployeesCache || []).find(function (x) {
+      return String(x.EmployeeID) === String(empId);
+    });
+    if (!emp) return;
+    $('editEmpModalTitle').textContent = '✏️ แก้ไขพนักงาน (' + emp.EmployeeID + ')';
+    $('editEmpId').value = emp.EmployeeID;
+    $('editEmpFullName').value = emp.FullName || '';
+    $('editEmpNickname').value = emp.Nickname || '';
+    $('editEmpDept').value = emp.Department || 'ทั่วไป';
+    $('editEmpRole').value = String(emp.Role || 'staff').toLowerCase() === 'admin' ? 'admin' : 'staff';
+    $('editEmpStatus').value = String(emp.Status || 'active').toLowerCase();
+    $('editEmpModal').classList.remove('hidden');
+  }
+
+  async function loadAdminLogsForDate(dateStr) {
+    if (!state.unlockedAdminPass) return;
+    try {
+      const data = await gasRun('getAdminLogsForManage', state.lineProfile.userId, dateStr, state.unlockedAdminPass);
+      renderManageAttendanceLogs(data.attendanceLogs || []);
+      renderManageLeaveLogs(data.leaveLogs || []);
+    } catch (err) {
+      toast(err.message || 'โหลดรายการสแกนไม่สำเร็จ', true);
+    }
+  }
+
+  function renderManageAttendanceLogs(logs) {
+    const el = $('manageAttLogList');
+    if (!logs.length) {
+      el.innerHTML = '<div class="empty-state">ไม่มีรายการลงเวลาในวันที่เลือก</div>';
+      return;
+    }
+    el.innerHTML = logs.map(function (l) {
+      const meta = ACTION_META[l.ActionType] || { label: l.ActionLabel || l.ActionType, emoji: '❌' };
+      const photoLink = l.PhotoUrl
+        ? ' • <a href="' + escapeHtml(l.PhotoUrl) + '" target="_blank" rel="noopener" style="color:#166534;font-weight:600;">รูป</a>'
+        : '';
+      return (
+        '<div class="manage-item">' +
+          '<div class="manage-info">' +
+            '<div style="font-weight:600;font-size:13px;">' + meta.emoji + ' ' + escapeHtml(meta.label) + ' — ' + escapeHtml(l.FullName) + '</div>' +
+            '<div style="font-size:11.5px;color:#5b7265;">เวลา ' + escapeHtml(l.Time) + ' น. (' + escapeHtml(l.Status) + ')' + photoLink + '</div>' +
+          '</div>' +
+          '<div class="manage-actions">' +
+            '<button type="button" class="btn btn-danger btn-xs" data-log-del="' + escapeHtml(l.LogID) + '">🗑️ ลบ</button>' +
+          '</div>' +
+        '</div>'
+      );
+    }).join('');
+
+    el.querySelectorAll('[data-log-del]').forEach(function (btn) {
+      btn.addEventListener('click', async function () {
+        const logId = btn.getAttribute('data-log-del');
+        if (!window.confirm('ต้องการลบรายการลงเวลานี้ (' + logId + ') ใช่หรือไม่?')) return;
+        try {
+          showLoading('กำลังลบรายการลงเวลา...');
+          const res = await gasRun('deleteAttendanceLogAdmin', state.lineProfile.userId, logId, state.unlockedAdminPass);
+          toast(res.message);
+          loadAdminLogsForDate($('manageLogDateInput').value || state.config.today);
+          // Also refresh personal today logs in case Admin deleted own test scan
+          const initData = await gasRun('getInitialState', state.lineProfile);
+          state.todayLogs = initData.todayLogs || [];
+          renderTodayAttendance();
+        } catch (err) {
+          toast(err.message, true);
+        } finally {
+          hideLoading();
+        }
+      });
+    });
+  }
+
+  function renderManageLeaveLogs(leaves) {
+    const el = $('manageLeaveLogList');
+    if (!leaves.length) {
+      el.innerHTML = '<div class="empty-state">ยังไม่มีประวัติใบลา</div>';
+      return;
+    }
+    el.innerHTML = leaves.map(function (lv) {
+      return (
+        '<div class="manage-item">' +
+          '<div class="manage-info">' +
+            '<div style="font-weight:600;font-size:13px;">' + escapeHtml(lv.FullName) + ' — ' + escapeHtml(lv.LeaveType) + '</div>' +
+            '<div style="font-size:11.5px;color:#5b7265;">' + escapeHtml(lv.StartDate) + ' ถึง ' + escapeHtml(lv.EndDate) + ' (' + escapeHtml(lv.ApproveStatus) + ')</div>' +
+          '</div>' +
+          '<div class="manage-actions">' +
+            '<button type="button" class="btn btn-danger btn-xs" data-leave-del="' + escapeHtml(lv.LeaveID) + '">🗑️ ลบ</button>' +
+          '</div>' +
+        '</div>'
+      );
+    }).join('');
+
+    el.querySelectorAll('[data-leave-del]').forEach(function (btn) {
+      btn.addEventListener('click', async function () {
+        const leaveId = btn.getAttribute('data-leave-del');
+        if (!window.confirm('ต้องการลบใบลา (' + leaveId + ') ใช่หรือไม่?')) return;
+        try {
+          showLoading('กำลังลบใบลา...');
+          const res = await gasRun('deleteLeaveLogAdmin', state.lineProfile.userId, leaveId, state.unlockedAdminPass);
+          toast(res.message);
+          loadAdminView();
+        } catch (err) {
+          toast(err.message, true);
+        } finally {
+          hideLoading();
+        }
+      });
+    });
+  }
+
+  function openGoogleSheetsExternal() {
+    const url = state.spreadsheetUrl || 'https://docs.google.com/spreadsheets/d/1dyoAWleratYCJsvExedl8SQv1SuUKrqSEbxLzmqUWqY/edit';
+    if (typeof liff !== 'undefined' && liff.isInClient && liff.isInClient()) {
+      liff.openWindow({ url: url, external: true });
+    } else {
+      window.open(url, '_blank', 'noopener');
+    }
+  }
+
   async function handleOpenQrPoster() {
     try {
       showLoading('กำลังสร้างป้าย QR Code...');
@@ -3015,11 +3589,81 @@
       });
     });
 
-    // Live WebRTC Selfie modal
+    // Live WebRTC Selfie modal & Attendance E-Slip modal
     $('btnCloseSelfieModal').addEventListener('click', closeSelfieModal);
     $('btnSnapSelfie').addEventListener('click', snapLiveSelfieFrame);
     $('btnRetakeSelfie').addEventListener('click', startLiveFrontCamera);
     $('btnConfirmAttendance').addEventListener('click', handleConfirmAttendance);
+
+    const closeReceipt = function () { $('receiptModal').classList.add('hidden'); };
+    $('btnCloseReceiptTop').addEventListener('click', closeReceipt);
+    $('btnDoneReceipt').addEventListener('click', closeReceipt);
+    $('btnSaveReceiptImg').addEventListener('click', downloadReceiptImage);
+    $('btnShareReceiptLine').addEventListener('click', shareReceiptToLine);
+
+    // Admin Employee Edit & Log Deletion
+    $('btnOpenSheetTop').addEventListener('click', openGoogleSheetsExternal);
+    $('openSheetLink').addEventListener('click', function (e) {
+      e.preventDefault();
+      openGoogleSheetsExternal();
+    });
+
+    $('btnCloseEditEmpModal').addEventListener('click', function () {
+      $('editEmpModal').classList.add('hidden');
+    });
+
+    $('editEmpForm').addEventListener('submit', async function (e) {
+      e.preventDefault();
+      try {
+        showLoading('กำลังบันทึกข้อมูลพนักงาน...');
+        const res = await gasRun('updateEmployeeAdmin', state.lineProfile.userId, {
+          EmployeeID: $('editEmpId').value,
+          FullName: $('editEmpFullName').value.trim(),
+          Nickname: $('editEmpNickname').value.trim(),
+          Department: $('editEmpDept').value.trim() || 'ทั่วไป',
+          Role: $('editEmpRole').value,
+          Status: $('editEmpStatus').value
+        }, state.unlockedAdminPass);
+        toast(res.message);
+        $('editEmpModal').classList.add('hidden');
+        loadAdminView();
+        // Refresh own profile header if Admin edited own nickname/name
+        const initData = await gasRun('getInitialState', state.lineProfile);
+        if (initData.employee) {
+          state.employee = initData.employee;
+          renderEmployeeProfile();
+        }
+      } catch (err) {
+        toast(err.message, true);
+      } finally {
+        hideLoading();
+      }
+    });
+
+    $('btnLoadManageLogs').addEventListener('click', function () {
+      loadAdminLogsForDate($('manageLogDateInput').value || state.config.today);
+    });
+    $('manageLogDateInput').addEventListener('change', function () {
+      loadAdminLogsForDate($('manageLogDateInput').value || state.config.today);
+    });
+
+    $('btnClearDateLogs').addEventListener('click', async function () {
+      const d = $('manageLogDateInput').value || state.config.today;
+      if (!window.confirm('⚠️ ยืนยันการล้างรายการลงเวลา "ทั้งหมด" ของวันที่ ' + d + ' หรือไม่? (เหมาะสำหรับล้างข้อมูลหลังทดลองระบบ)')) return;
+      try {
+        showLoading('กำลังล้างรายการลงเวลาของวันที่เลือก...');
+        const res = await gasRun('clearDateAttendanceAdmin', state.lineProfile.userId, d, state.unlockedAdminPass);
+        toast(res.message);
+        loadAdminLogsForDate(d);
+        const initData = await gasRun('getInitialState', state.lineProfile);
+        state.todayLogs = initData.todayLogs || [];
+        renderTodayAttendance();
+      } catch (err) {
+        toast(err.message, true);
+      } finally {
+        hideLoading();
+      }
+    });
 
     // Leave modal
     $('btnOpenLeave').addEventListener('click', function () {
